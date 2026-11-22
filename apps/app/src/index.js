@@ -20,8 +20,8 @@ import { groupMenuItems, groupSwitch, renderGroupList } from "./group-ui.js";
 import { entryTarget, lastGroupCookie, readLastGroup } from "./last-group.js";
 import { csrfInput, formError, ledgerFailure, page, requestId, sessionSecret, signedInUser, signInRequired } from "./route-kit.js";
 import { CURRENCY_MINOR_UNITS, currencyLabel } from "./finance.js";
-import { addParticipant, exportLedger, readLedger } from "./ledger.js";
-import { ledgerCsv } from "./ledger-ui.js";
+import { addParticipant, readLedger } from "./ledger.js";
+import { registerExportRoutes } from "./routes/exports.js";
 import { assertLedgerWritable, setLedgerArchived } from "./ledger-admin.js";
 import { PAGE_SIZE, renderBookHead, renderLedgerOverview } from "./overview-ui.js";
 import { slowBookEvent } from "./perf.js";
@@ -158,7 +158,7 @@ app.use("*", async (c, next) => {
   }
   // Se compara el hostname, no la URL: «?x=localhost» no debe apagar HSTS.
   if (!LOCAL_HOSTNAMES.has(new URL(c.req.url).hostname)) c.header("Strict-Transport-Security", HSTS);
-  if (path.startsWith("/groups/") || path.startsWith("/api/") || ["/", "/cuentas-claras", "/tareas", "/perfil", "/remanso", "/jardin-zen", "/aceptar"].includes(path)) c.header("Cache-Control", "private, no-store");
+  if (path.startsWith("/groups/") || path.startsWith("/api/") || ["/", "/cuentas-claras", "/tareas", "/perfil", "/perfil/mis-datos.json", "/perfil/exportaciones", "/remanso", "/jardin-zen", "/aceptar"].includes(path)) c.header("Cache-Control", "private, no-store");
 });
 
 // Reemplaza las marcas de cuenta del encabezado en las páginas HTML con la persona que tiene sesión (si la hay).
@@ -580,27 +580,7 @@ registerCategoryRoutes(app);
 
 registerRecategorizeRoutes(app);
 
-app.get("/groups/:groupId/ledger/export.json", async (c) => {
-  const user = await signedInUser(c);
-  if (!user) return signInRequired(c);
-  try {
-    const data = await exportLedger(c.env.DB, { groupId: c.req.param("groupId"), userId: user.user_id });
-    c.header("Content-Disposition", "attachment; filename=cuentas-claras.json");
-    c.header("Cache-Control", "private, no-store");
-    return c.json(data);
-  } catch (error) { return ledgerFailure(c, error); }
-});
-
-app.get("/groups/:groupId/ledger/export.csv", async (c) => {
-  const user = await signedInUser(c);
-  if (!user) return signInRequired(c);
-  try {
-    const data = await readLedger(c.env.DB, { groupId: c.req.param("groupId"), userId: user.user_id });
-    c.header("Content-Disposition", "attachment; filename=cuentas-claras.csv");
-    c.header("Cache-Control", "private, no-store");
-    return c.body(ledgerCsv(data), 200, { "Content-Type": "text/csv; charset=utf-8" });
-  } catch (error) { return ledgerFailure(c, error); }
-});
+registerExportRoutes(app, { enforceRateLimit });
 
 for (const [action, archived, notice] of [["archive", true, "archivado"], ["restore", false, "restaurado"]]) {
   app.post(`/groups/:groupId/ledger/${action}`, async (c) => {

@@ -125,3 +125,22 @@ describe("fecha de «Última actualización»", () => {
     expect(updatedDate(await page(name))).toMatch(/^\d{4}-\d{2}-\d{2}$/u);
   });
 });
+
+
+describe("exportación completa y datos propios", () => {
+  it("los términos ofrecen exportación sin prometer eliminación autónoma", async () => {
+    const text = plain(await page("terminos"));
+    expect(text).not.toContain("La exportación completa y eliminación autónoma de grupos aún no se ofrecen");
+    expect(text).toContain("Cualquier integrante puede descargar");
+    expect(text).toContain("comentarios e historial");
+    expect(text).toContain("La eliminación autónoma de grupos todavía no se ofrece");
+  });
+  it("privacidad distingue campos de contacto ajenos, contenido aportado y cobertura por producto", async () => {
+    const text = plain(await page("privacidad"));
+    expect(text).toContain("No se incluyen los campos de email de cuentas ajenas");
+    expect(text).toContain("se conserva el contenido que las personas escribieron o importaron");
+    expect(text).toContain("aunque falte aceptar una versión nueva");
+    expect(text).toContain("los tableros de Fun TasKing se exportan desde Tareas");
+    expect(text).toContain("noventa días");
+  });
+});

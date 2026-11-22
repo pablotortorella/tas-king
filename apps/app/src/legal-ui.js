@@ -54,7 +54,7 @@ export function renderAcceptPage({ pending, accepted, versions, hostname, csrf, 
 <div class="accept-actions">
 <form method="post" action="/aceptar">${csrf}${hidden}<input type="hidden" name="next" value="${html(next)}"><button class="button" type="submit">Aceptar y continuar</button></form>
 <form method="post" action="/auth/logout">${csrf}<button class="button secondary" type="submit">No acepto: cerrar sesión</button></form>
-</div></section>`;
+</div><p><a class="button secondary" href="/perfil/exportaciones">Descargar tus datos</a></p></section>`;
 }
 
 // Pantalla para una mutación o una API rechazada por tener una versión sin aceptar.

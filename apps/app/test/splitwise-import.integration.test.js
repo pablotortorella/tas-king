@@ -458,11 +458,11 @@ describe("movimientos importados: lo inferido se marca y se puede corregir", () 
     expect(ledgerCsv(data)).toContain(`"${data.entries[0].importBatchId}"`);
   });
 
-  it("la exportación incluye procedencia, conciliación y filas de origen con la versión de esquema 3", async () => {
+  it("la exportación incluye procedencia, conciliación y filas de origen con la versión de esquema 4", async () => {
     const t = await team("imp-exportar");
     const batchId = await importAll(t, fixtureCsv, [t.ownerId, t.memberId]);
     const exported = await exportLedger(env.DB, as(t));
-    expect(exported.schemaVersion).toBe(3);
+    expect(exported.schemaVersion).toBe(4);
     expect(exported.entries.every(entry => entry.importBatchId === batchId && entry.sourceRowNumber >= 2 && entry.inferred === true)).toBe(true);
     expect(exported.imports).toHaveLength(1);
     expect(JSON.parse(exported.imports[0].reconciliation_json).rows).toBeDefined();

@@ -222,13 +222,18 @@ export async function readLedger(db, { groupId, userId }) {
     db.prepare(`SELECT entry_id, participant_id, direction, amount_minor FROM entry_cash_parties WHERE ledger_id = ? AND entry_id IN (${visible}) ORDER BY rowid`).bind(ledger.id, ledger.id).all(),
     db.prepare(`SELECT entry_id, participant_id, amount_minor FROM entry_allocations WHERE ledger_id = ? AND entry_id IN (${visible}) ORDER BY rowid`).bind(ledger.id, ledger.id).all(),
   ]);
+  return assembleLedger({ ledger, participants, mergedParticipants, categories, entryRows: entryRows.results, cashRows: cashRows.results, allocationRows: allocationRows.results });
+}
+
+// Una sola transformación para lecturas de pantalla y snapshots de exportación. No realiza I/O.
+export function assembleLedger({ ledger, participants, mergedParticipants, categories, entryRows, cashRows, allocationRows }) {
   const cashByEntry = new Map();
   const sharesByEntry = new Map();
-  for (const row of cashRows.results) {
+  for (const row of cashRows) {
     if (!cashByEntry.has(row.entry_id)) cashByEntry.set(row.entry_id, []);
     cashByEntry.get(row.entry_id).push({ participantId: row.participant_id, direction: row.direction, amountMinor: row.amount_minor });
   }
-  for (const row of allocationRows.results) {
+  for (const row of allocationRows) {
     if (!sharesByEntry.has(row.entry_id)) sharesByEntry.set(row.entry_id, []);
     sharesByEntry.get(row.entry_id).push({ participantId: row.participant_id, amountMinor: row.amount_minor });
   }
@@ -244,7 +249,7 @@ export async function readLedger(db, { groupId, userId }) {
   // Lo que todavía apunta a una persona unida (movimientos anulados, o importados cuya carga se retomó después de la unión)
   // se lee como si apuntara a la persona vigente. Una transferencia anulada entre las dos personas queda de una a sí misma.
   const resolve = mergedParticipants.length ? aliasResolver(mergedParticipants) : null;
-  const entries = entryRows.results.map(row => {
+  const entries = entryRows.map(row => {
     const { cashParties, allocations } = resolve
       ? relabelComponents({ cashParties: cashByEntry.get(row.id) ?? [], allocations: sharesByEntry.get(row.id) ?? [] }, resolve)
       : { cashParties: cashByEntry.get(row.id) ?? [], allocations: sharesByEntry.get(row.id) ?? [] };
@@ -260,11 +265,4 @@ export async function readLedger(db, { groupId, userId }) {
   return { ledger, participants, mergedParticipants, categories, entries, balances: [...balances].map(([key, amountMinor]) => { const [currency, participantId] = key.split(":"); return { currency, participantId, amountMinor }; }) };
 }
 
-export async function exportLedger(db, { groupId, userId }) {
-  const data = await readLedger(db, { groupId, userId });
-  const revisions = await db.prepare(`SELECT r.* FROM entry_revisions r JOIN ledger_entries e ON e.ledger_id = r.ledger_id AND e.id = r.entry_id WHERE r.ledger_id = ? AND ${VISIBLE_ENTRY_SQL} ORDER BY r.entry_id, r.revision`).bind(data.ledger.id).all();
-  const events = await db.prepare("SELECT * FROM ledger_events WHERE ledger_id = ? ORDER BY created_at, id").bind(data.ledger.id).all();
-  const imports = await db.prepare("SELECT id, source_hash, file_name, imported_count, source_summary_json, reconciliation_json, assumptions_json, excluded_rows_json, committed_at FROM splitwise_import_batches WHERE ledger_id = ? AND status = 'committed'").bind(data.ledger.id).all();
-  const sourceRows = await db.prepare("SELECT s.entry_id, s.batch_id, s.source_row_number, s.raw_json FROM import_source_rows s JOIN splitwise_import_batches b ON b.id = s.batch_id WHERE s.ledger_id = ? AND b.status = 'committed' ORDER BY s.batch_id, s.source_row_number").bind(data.ledger.id).all();
-  return { schemaVersion: 3, exportedAt: new Date().toISOString(), ledger: data.ledger, participants: [...data.participants, ...data.mergedParticipants], categories: data.categories, entries: data.entries, revisions: revisions.results, events: events.results, imports: imports.results, importSourceRows: sourceRows.results };
-}
+export { exportLedger } from "./ledger-export.js";

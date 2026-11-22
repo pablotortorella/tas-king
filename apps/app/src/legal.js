@@ -8,8 +8,8 @@ import { PRODUCTION_APP_HOST } from "./tools.js";
 // completo en hora de Colombia). Mientras exista, la página publicada ya muestra el texto nuevo, toda pantalla autenticada muestra la
 // franja de aviso y la puerta sólo exige la versión nueva desde `effectiveFrom`. Al regir, se pasa `upcoming.version` a `version`.
 export const LEGAL_DOCUMENTS = Object.freeze({
-  terms: Object.freeze({ version: "2026-11-20", path: "/terminos", title: "Términos y condiciones" }),
-  privacy: Object.freeze({ version: "2026-11-19", path: "/privacidad", title: "Política de privacidad" }),
+  terms: Object.freeze({ version: "2026-11-22", path: "/terminos", title: "Términos y condiciones" }),
+  privacy: Object.freeze({ version: "2026-11-22", path: "/privacidad", title: "Política de privacidad" }),
 });
 
 export const LEGAL_KEYS = Object.freeze(["terms", "privacy"]);
@@ -141,6 +141,7 @@ const STATIC_FILE = /^\/[\w.-]+\.(?:js|css|svg|png|ico|webp)$/u; // sólo archiv
 // que instala la app y la descarga de los datos propios. Los changes de baja de cuenta y de exportación agregan acá sus rutas (la baja de cuenta debe poder
 // completarse sin aceptar la versión nueva). Las páginas legales viven en el sitio público, no en esta aplicación.
 export const GATE_EXEMPT = Object.freeze([
+  { methods: ["GET"], test: (path) => path === "/perfil/mis-datos.json" || path === "/perfil/exportaciones" },
   { methods: ["GET", "POST"], test: (path) => path === "/aceptar" },
   { methods: ["GET", "POST"], test: (path) => path.startsWith("/auth/") },
   { methods: ["GET", "HEAD"], test: (path) => path === "/healthz" },
@@ -148,7 +149,7 @@ export const GATE_EXEMPT = Object.freeze([
   // La instalación de la app (pwa-instalable): el service worker precarga estas páginas, iguales para todas las personas; si redirigieran
   // a /aceptar la instalación fallaría y sin conexión quedaría la pantalla del navegador.
   { methods: ["GET", "HEAD"], test: (path) => path === "/manifest.webmanifest" || path === "/sin-conexion" || path.startsWith("/sin-conexion/") },
-  { methods: ["GET"], test: (path) => /^\/groups\/[^/]+\/ledger\/export\.(?:json|csv)$/u.test(path) },
+  { methods: ["GET"], test: (path) => /^\/groups\/[^/]+\/ledger\/export(?:\.(?:json|csv))?$/u.test(path) },
 ]);
 
 export function isGateExempt(method, pathname) {
