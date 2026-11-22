@@ -13,13 +13,13 @@ Decisiones de Pablo (2026-11-02) que este cambio respeta: **exporta cualquier in
 
 ## What Changes
 
-- **JSON completo y versionado** (`schemaVersion: 4`): agrega grupo, integrantes con rol y fecha de ingreso, invitaciones (sin email), uniones de personas, recategorizaciones, eventos de auditoría de la plataforma del grupo y los saldos calculados. Mantiene lo que ya exporta. Contenido por rol: la persona titular recibe todo; un integrante recibe lo que ve en la aplicación (sin invitaciones ni auditoría de la plataforma).
+- **JSON completo y versionado** (`schemaVersion: 4`): agrega grupo, integrantes con rol y fecha de ingreso, invitaciones (sin email), uniones de personas, recategorizaciones, comentarios, eventos de auditoría de la plataforma del grupo y los saldos calculados. Mantiene lo que ya exporta. Contenido por rol: la persona titular recibe todo; un integrante recibe lo que ve en la aplicación (sin invitaciones ni auditoría de la plataforma).
 - **Formato documentado como contrato:** `docs/HOMESUITE_CUENTAS_CLARAS_EXPORTACION.md` describe cada sección, el significado de los campos, la regla de versionado (los cambios aditivos no suben la versión mayor; quien lee ignora lo desconocido) y cómo recalcular los saldos.
 - **Prueba de fidelidad:** una prueba de integración exporta un grupo con redondeos, uniones y anulaciones, recalcula los saldos desde el JSON con las funciones de dominio y exige coincidencia exacta por persona y moneda.
 - **CSV legible:** agrega el nombre de cada persona y de quien cargó el movimiento. Sigue siendo una fila por efecto con la versión vigente y la protección contra fórmulas; el JSON es la exportación completa.
 - **Auditoría de exportaciones:** cada exportación JSON deja un evento `ledger_exported` en `platform_audit_events` con formato y revisión del libro, sin subir la revisión del libro.
 - **Nombre del archivo** con el grupo y la fecha, y una pantalla de exportación única con ambas descargas, pensada para el teléfono.
-- **Exportación de «mis datos» de la cuenta** desde «Mi perfil»: perfil, grupos y roles, invitaciones recibidas, aceptaciones de términos y los eventos de auditoría propios. Es la respuesta gratuita a una consulta de acceso (Ley 1581, art. 8 f; Decreto 1074, art. 2.2.2.25.4.2) y la que ofrece la baja de cuenta.
+- **Exportación de «mis datos» de la cuenta** desde «Mi perfil»: perfil, grupos y roles, invitaciones recibidas, aceptaciones de términos y los eventos de auditoría propios. Cubre plataforma y membresías de Cuentas Claras; el contenido de cada producto se descarga por separado (TasKing desde Tareas), y las solicitudes más amplias siguen el procedimiento de atención. Es la descarga que ofrece la futura baja de cuenta.
 - **Límite de uso** para las exportaciones (son lecturas que escriben una fila de auditoría).
 - **Textos legales** actualizados (ver más abajo).
 
@@ -28,7 +28,7 @@ Decisiones de Pablo (2026-11-02) que este cambio respeta: **exporta cualquier in
 - Importar de vuelta un JSON exportado ni restaurar un grupo desde la exportación: el MVP lo declara operación, no interfaz.
 - Importar "mis datos" de vuelta o exportarlos en CSV (solo JSON).
 - Emails de integrantes e invitados en la exportación (dato personal de terceras personas que hoy no sale; ver `design.md`).
-- Exportar comentarios (no existen) o adjuntos.
+- Exportar adjuntos. Los comentarios se incluyen en JSON mediante el lector del change paralelo `comentarios-en-movimientos`; su implementación es una dependencia de la rama apilada.
 - Paginar o transmitir por partes la exportación; se mide con el caso real y se decide después.
 - Eliminar el grupo (`eliminacion-de-grupos`).
 - Un archivo comprimido con varios CSV separados (`colaboracion-y-exportacion-del-libro` los proponía; ver `design.md`).
@@ -89,5 +89,9 @@ Una pantalla de exportación única (desde el grupo y desde Administrar grupo) c
 Tareas de actualización, descritas en el punto 6 de `tasks.md` y marcadas como **texto legal que revisa Pablo**:
 
 - `terminos.html`: reemplazar «La exportación completa y eliminación autónoma de grupos aún no se ofrecen desde la interfaz» por un texto que diga que cualquier integrante puede exportar el grupo (JSON completo y CSV) y que la eliminación autónoma se describe aparte cuando exista.
-- `privacidad.html`: en «Cuentas Claras» y en «Conservación […] y tus derechos», describir qué incluye la exportación (sin emails de otras personas) y que no sustituye las copias de seguridad; mantener la frase sobre el plazo de 90 días de las copias; actualizar «Última actualización».
+- `privacidad.html`: en «Cuentas Claras» y en «Conservación […] y tus derechos», describir qué incluye la exportación (sin campos estructurados de email de otras personas) y que no sustituye las copias de seguridad; mantener la frase sobre el plazo de 90 días de las copias; actualizar «Última actualización».
 - Ninguno de los dos textos se publica sin la lectura de Pablo; no se afirma aprobación por haberlos escrito.
+
+## Ajuste al código vigente (2026-11-22)
+
+Los importados ya son movimientos normales y las tablas anteriores se retiraron. La nueva exportación incluye los comentarios incorporados en paralelo y lee autorización, revisión y todas las secciones en una transacción D1, evitando mezclar movimientos y partes de distintas versiones. La garantía de privacidad excluye campos estructurados ajenos y no elimina texto aportado en notas/comentarios/importaciones. Datos propios de plataforma permanecen accesibles mediante `/perfil/exportaciones`, enlazada desde `/aceptar`, aunque falten términos nuevos. El estado de implementación y evidencia vive en tests/PR/STATUS según método; no se declara medida remota ni revisión legal humana.

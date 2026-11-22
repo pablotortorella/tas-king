@@ -45,6 +45,18 @@ de versión, migraciones aplicadas, smoke y quién verificó qué. Una verificac
 posterior (por ejemplo, una prueba en un dispositivo real) se agrega como entrada
 propia, con su fecha.
 
+### 2026-11-22 — verificación local: exportación de grupo y datos propios
+
+Codex verificó el árbol del commit `a456af5` de `codex/exportacion-completa`, sobre el núcleo de comentarios `f54dda5` (base común `648850d`). Entorno local aislado `/tmp/homesuite-cc-exportacion`, fixtures sintéticos y migraciones reales D1 de test; no se usaron datos de producción.
+
+- `npm run test:homesuite-app`: 882/882 en 59 archivos. El intento inicial en sandbox falló en subprocesos de glosario/CLI por `EPERM`; la ejecución con permisos de runtime pasó completa.
+- `npm run test:homesuite-app:integration`: 414/414 en 33 archivos, incluidos los 9 escenarios nuevos de formato/fidelidad, roles, importación pendiente, snapshot concurrente, cuenta propia, auditoría y no-store en errores. El intento sandbox no inició pruebas por sockets locales `EPERM`; la ejecución local autorizada pasó.
+- `npm run test:homesuite-site`: 62/62. Verifica también textos preparados y correspondencia de versiones legales.
+- `E2E_PORT=8795 E2E_STATE=cc-exportacion-e2e npm run test:e2e:homesuite-app -- exportacion.spec.js`: 4/4 en Chromium. El comando equivalente `test:e2e:homesuite-app:firefox` pasó 4/4 en Firefox. Descargas reales de JSON/CSV/cuenta, nombres de archivo y contenido, 390 y 1280 px, claro/oscuro, foco, controles de al menos 44 px y ausencia de desborde.
+- `openspec validate exportacion-completa-del-grupo --strict` y `git diff --check`: correctos. Tras preparar todos los archivos nuevos, glosario y formato documental: 6/6; se ajustó una frase de CSV para respetar el vocabulario protegido.
+
+Alcance: núcleo de comentarios y exportación; falta la comprobación de la combinación con toda la interfaz de comentarios. No se probó teléfono físico ni D1 remota con ~2.500 movimientos; no se acredita escala remota. Los textos legales del 22/11/2026 se prepararon para revisión, sin lectura/aprobación humana ni publicación en esta verificación. No hubo merge ni despliegue.
+
 ### 2026-11-20 — producción y staging: retiro de las tablas viejas de importación
 
 Por orden de Pablo («dale»): #166, change `importacion-como-movimientos`, tareas 7.1 y 7.2.

@@ -120,7 +120,7 @@ Leyenda: ✅ cubierto · 🟡 parcial · ❌ nuevo · ⚠️ contradice
 | Vincular después a participante sin cuenta | ✅ | Invitando con ese destino |
 | Permisos por rol en el servidor | ✅ | |
 | Comentarios de solo agregar | ❌ | |
-| Exportación JSON versionada | 🟡 | `schemaVersion: 2`, sin comentarios (no existen) |
+| Exportación JSON versionada | 🟡 | `schemaVersion: 4` en el change `exportacion-completa-del-grupo`, con comentarios y contrato documentado; publicación por verificar |
 | Exportación CSV en archivos separados | 🟡 | Un solo CSV por efecto |
 | Archivar / restaurar | 🟡 | Escrituras ya rechazan libro archivado; no hay forma de archivar |
 | Reenviar invitación | ❌ | |

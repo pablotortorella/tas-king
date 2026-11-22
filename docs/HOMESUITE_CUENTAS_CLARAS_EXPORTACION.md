@@ -33,7 +33,7 @@ Para cada movimiento **activo**, `validateEntryDraft` calcula los efectos desde 
 
 `id,fecha,tipo,descripcion,nota,moneda,total_menor,estado,revision,participante_id,efecto_menor,origen,lote,fila_origen,categoria,forma_pago,participante,cargado_por`.
 
-Una fila por efecto de la versión vigente; efectos de anulados se escriben como cero (algunas transferencias anuladas por unión no tienen efectos). No incluye comentarios ni historia. UTF-8 con BOM, saltos CRLF y campos entre comillas; toda cadena que empiece por espacios y `=`, `+`, `-` o `@` lleva comilla simple para evitar fórmulas. Los nombres corresponden a los visibles actuales. JSON es el formato de cobertura completa.
+Una fila por efecto de la versión vigente; efectos de anulados se escriben como cero (algunas transferencias anuladas por unión no tienen efectos). No incluye comentarios ni historia. UTF-8 con BOM, saltos CRLF y campos entre comillas; toda cadena que empiece por blancos y `=`, `+`, `-` o `@` lleva comilla simple para evitar fórmulas. Los nombres corresponden a los visibles actuales. JSON es el formato de cobertura completa.
 
 ### Auditoría y límites
 

@@ -1,96 +1,61 @@
 ## Context
 
-Ver `proposal.md` para el motivo. Estado verificado en `main` (1553229):
-
-- `exportLedger` (`apps/app/src/ledger.js`) arma el JSON en memoria con `readLedger` más consultas a `entry_revisions`, `ledger_events`, `splitwise_import_batches` e `import_source_rows`, respetando lo oculto (lotes sin publicar). `schemaVersion: 3`. No incluye saldos ni nada de `groups`, `memberships`, `invitations`, `platform_audit_events`, `person_merges` o `recategorization_*`.
-- `ledgerCsv` (`ledger-ui.js`) escribe una fila por efecto de la versión vigente, con BOM, comillas y protección contra fórmulas (`'` delante de `= + @ -`). Columnas: `id, fecha, tipo, descripcion, nota, moneda, total_menor, estado, revision, participante_id, efecto_menor, origen, lote, fila_origen, categoria, forma_pago`.
-- Las rutas son `GET /groups/:groupId/ledger/export.json|csv`, abiertas a cualquier integrante; responden `Cache-Control: private, no-store` y `Content-Disposition` con nombre fijo. No dejan registro de la exportación y los GET no pasan por el límite de mutaciones.
-- `recordLedgerChange` sube `expense_ledgers.revision` en cada escritura que la usa; las vistas previas de importación y recategorización comparan esa revisión.
-- Exportar con el caso real (~2.500 filas) fue razonable contra D1 local; **no está medido contra D1 remota**.
+Base de implementación: `648850d3e5fb1f7c7b90d0cc7d5014e3e748ea05`. El JSON v3 preservaba movimientos normales e importados publicados, revisiones, eventos y filas de origen, pero omitía identidad del grupo, integrantes, uniones, recategorizaciones y saldos. CSV no tenía nombres. Importación ya usa movimientos normales (`0008`) y retiró tablas anteriores (`0015`). TasKing comparte cuenta/base desde `0013`, con permisos independientes por tablero. Comentarios se incorpora en el change paralelo `comentarios-en-movimientos`; este PR se apila sobre ese cambio.
 
 ## Goals / Non-Goals
 
-**Goals:**
-- Una exportación que contenga todo lo que la persona vio y aportó, documentada y verificable.
-- Fidelidad demostrable: los saldos se recalculan desde el archivo.
-- Que exportar quede auditado sin tocar la revisión del libro.
-
-**Non-Goals:** los de `proposal.md`.
+Una copia de grupo entendible, documentada y fiel a sus saldos, con contenido según rol y auditoría que no modifica el libro. Una descarga separada de datos propios de plataforma, accesible sin aceptar términos nuevos. No restaura/importa archivos, no elimina grupos ni exporta contenido TasKing dentro del grupo/cuenta. No promete escala remota ni teléfono físico sin verificarlos.
 
 ## Decisions
 
-### D1. El JSON es la exportación completa; el CSV es la vista legible
+### D1. Un JSON completo v4 y un CSV de movimientos
 
-Se conserva el modelo actual: un JSON con todo y un CSV de una fila por efecto de la versión vigente. Se le agregan nombres al CSV (`participante`, `cargado_por`) además del id, para que se entienda sin el JSON. No se parte el CSV en varios archivos (movimientos, aportes y repartos, como proponía `colaboracion-y-exportacion-del-libro`): sería más para mantener y para descargar en el teléfono, y el JSON ya cubre el análisis completo. Es una propuesta por decidir (Open Questions 2).
+JSON preserva las secciones v3 y añade grupo, integrantes, revisión/autora de descarga, uniones y elementos, recategorizaciones y elementos, comentarios y saldos. CSV sigue una fila por efecto vigente con nombres `participante`/`cargado_por` al final, manteniendo posiciones y protección de fórmulas. No hay varios CSV ni ZIP. La v4 fija cobertura por rol; a partir de este contrato agregados compatibles no suben versión mayor, cambios de significado/quitas sí.
 
-### D2. `schemaVersion: 4`, aditivo, con la regla escrita
+### D2. Una transacción de lectura, incluida autorización
 
-Las secciones nuevas se agregan sin quitar ni renombrar las de la versión 3, y se suma `balances`. Aun así se sube a 4 porque aparecen secciones y semántica nueva (contenido por rol). La regla que se documenta: una **versión mayor nueva** solo cuando se quita o cambia el significado de un campo; los agregados no la suben; quien lee ignora lo desconocido. Secciones:
+`getLedgerAccess` resuelve el libro inicialmente; un único `db.batch` lee nuevamente membresía/rol y todas las secciones, incluidas partes, revisiones y comentarios. Si ya no hay membresía, no se devuelve archivo. Los SELECTs del batch son una transacción D1: no se mezclan versiones entre movimientos y partes. `assembleLedger` comparte la transformación pura con `readLedger` (sin alterar su API). `ledgerRevision` pertenece al snapshot; se registra esa revisión aunque haya cambios posteriores. No basta leer revisión antes de múltiples consultas independientes.
 
-`schemaVersion`, `exportedAt`, `ledgerRevision`, `exportedBy` {`userId`, `role`}, `group` {`id`, `name`, `description`, `avatarEmoji`, `avatarColor`, `createdAt`, `archivedAt`}, `members` [{`userId`, `displayName`, `role`, `joinedAt`, `participantId`}], `invitations` [{`id`, `status`, `createdAt`, `resolvedAt`, `inviterUserId`, `targetParticipantId`}] (solo titular), `participants`, `personMerges` (con sus elementos), `categories`, `entries`, `revisions`, `events`, `auditEvents` (solo titular), `recategorizations`, `imports`, `importSourceRows`, `balances` [{`currency`, `participantId`, `amountMinor`}].
+Referencia técnica consultada: [D1 batch](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch), transacción secuencial con rollback. El test verifica también revocación entre resolución y batch, y corrección concurrente con importes/revisiones/saldos consistentes.
 
-`balances` es **derivado**: se exporta para que quien lee pueda comprobar su propio recálculo, y el documento lo marca como tal.
+### D3. Permisos y proyección explícita
 
-### D3. Sin emails en la exportación
+Cualquier integrante exporta (decisión definitiva de Pablo, 2026-11-02). Solo titular recibe `invitations` y `auditEvents`; miembro omite claves. No cambia el permiso al archivar. Proyecciones excluyen emails estructurados ajenos y de invitados, tokens/hash internos y datos Google/sesiones. Metadata de auditoría usa claves permitidas por acción; acciones futuras no añaden payloads automáticamente.
 
-El email de un integrante o de una persona invitada es un dato personal de otra persona que hoy no sale de la aplicación y que la política de privacidad no promete entregar a todos. Se identifica a cada integrante por `userId` y `displayName` (que los demás integrantes ya ven). Las invitaciones se exportan con estado, fechas y persona vinculada, pero sin el email. Si Pablo decide incluirlos, debe actualizarse la política (Open Questions 3).
+Esta garantía no elimina emails escritos por usuarios en nombres, notas, comentarios o filas importadas. Se conservan `raw_json`, `snapshot_json` y el contenido aportado para no destruir fidelidad. No se inventan excepciones a privacidad por cómo venga un nombre de fixture. `mis datos` contiene el email propio, invitaciones recibidas sin autor ajeno ni datos de personas del grupo, y solo auditoría propia con proyección segura.
 
-### D4. Contenido por rol: lo que se ve en la aplicación (exporta cualquier integrante, decisión de Pablo)
+### D4. Visibilidad y operaciones masivas
 
-Todo integrante exporta lo que la aplicación ya le muestra (grupo, personas, categorías, movimientos, revisiones, eventos del libro, importaciones). Las invitaciones y la auditoría de la plataforma solo salen para la persona titular, porque un integrante no las ve (en Personas solo ve la lista). Una sola función arma el documento y filtra por rol; no hay dos exportadores.
+Reutilizar `VISIBLE_ENTRY_SQL`: un lote no publicado no entrega movimientos, partes, revisiones ni comentarios. Categorías/personas pendientes también quedan fuera. Uniones y recategorizaciones exportan operaciones aplicadas, con sus elementos, sin tokens ni hashes. Importados usan la misma representación que propios, con procedencia e inferencia; no se reintroducen tablas retiradas.
 
-### D5. Fidelidad: recalcular desde el archivo con el dominio
+### D5. Comentarios como parte del grupo completo
 
-Una prueba de integración crea un grupo con importes que no dividen exacto (100,00 entre 3), una unión de personas, una anulación, dos monedas y un lote importado; exporta; vuelve a calcular los saldos desde `entries` vigentes con las mismas funciones puras (`finance.js`/`split.js`) y exige igualdad exacta con `balances` y con los saldos que muestra la aplicación. Una segunda prueba exporta con el rol de integrante y verifica la ausencia de `invitations` y `auditEvents`. Una tercera comprueba que el JSON valida contra el esquema documentado.
+Contrato con el change paralelo: `commentsForExportStatement(db, ledgerId)` prepara el SELECT de comentarios visibles con `{id, entryId, authorUserId, authorName, body, createdAt}`. Se incorpora a la transacción del export, no se ejecuta una lectura aparte. La lista solo permite agregar y conserva autor por id/nombre visible actual. No modifica el CSV. El change de comentarios es dueño de módulo, rutas y migración0016; exportación posee ensamblado, formato y pruebas de cobertura.
 
-### D6. La auditoría usa `platform_audit_events`, no `ledger_events`
+### D6. Auditoría y límite
 
-`recordLedgerChange` sube la revisión del libro. Una exportación no cambia el libro y no debe invalidar vistas previas en curso ni hacer fallar la comprobación «hay una exportación a la revisión vigente» de `eliminacion-de-grupos`. El evento `ledger_exported` (`entity_type: "group"`) lleva en `metadata_json` `{ format, ledgerRevision }`. La revisión se lee **antes** de armar el archivo y se guarda esa: si el libro cambia durante la lectura, la revisión registrada es la anterior y la comprobación posterior exigirá otra exportación (falla segura).
+Rutas autorizan antes de aplicar `MUTATION_RATE_LIMITER` por **userId**, preservando 404 ajeno y login sin sesión. JSON/CSV construyen contenido, escriben `ledger_exported` en plataforma con `{format, ledgerRevision}`, y luego responden. Auditoría fallida no entrega éxito; no usar `recordLedgerChange`, por lo que vistas previas siguen válidas. Evento de la descarga actual queda fuera de su snapshot. Cuenta registra `account_exported` sin grupo. 429/503 conservan mensajes existentes y no-store.
 
-### D7. Límite de uso, sin pedir que exporte la misma persona cien veces
+### D7. Pantallas y gate
 
-Cada exportación escribe una fila y arma el documento en memoria. Se aplica el limitador existente de mutaciones a las rutas de exportación (60 por minuto por identidad es más que suficiente) y se responde 429 con el mensaje habitual. Se mide el tamaño y el tiempo con el caso real en staging antes de aceptar (Open Questions 4).
+`/groups/:id/ledger/export` reúne JSON y CSV, enlazada desde movimientos y Administrar grupo. `/perfil` añade datos propios y enlaces por grupo. `/perfil/exportaciones` reúne las mismas descargas en modo lectura y se enlaza desde `/aceptar`: ambas pantallas y descargas tienen exención GET precisa, sin eximir perfil editable. No-store global cubre también redirects/errores de cuenta. Nombres reconocibles: `cuentas-claras-<slug>-<fecha>.<formato>` y `homesuite-mis-datos-<fecha>.json`.
 
-### D8. Una pantalla de exportación, con las dos descargas
+### D8. Cobertura propia de cuenta
 
-`GET /groups/:groupId/ledger/export` muestra qué contiene cada archivo y los dos botones. Se enlaza desde la pantalla del grupo (reemplaza los dos enlaces sueltos) y desde Administrar grupo. Las rutas `export.json` y `export.csv` se conservan. El nombre del archivo es `cuentas-claras-<slug>-<AAAA-MM-DD>.json|csv`; el `slug` ya está normalizado para URLs, de modo que no hace falta escapar nada extra en la cabecera.
+Cuenta JSON v1 independiente del formato grupo: cuenta, perfil guardado, membresías/apodos de Cuentas Claras, invitaciones recibidas, aceptaciones y auditoría propia. No contenido financiero ni comentarios ni cuentas ajenas. No es una exportación de todos los productos: TasKing tiene JSON/CSV de tableros desde Tareas y sus permisos por tablero. Las solicitudes más amplias conservan el procedimiento de atención documentado.
 
-### D9. Documento de formato como contrato
+### D9. Contrato verificable y fidelidad
 
-`docs/HOMESUITE_CUENTAS_CLARAS_EXPORTACION.md` explica cada sección, los tipos, la semántica de importes en unidad menor con moneda explícita, cómo recalcular saldos y la regla de versionado. Es la fuente que la prueba de esquema lee para no desfasarse.
-
-### D10. «Mis datos» de la cuenta: respuesta gratuita a una consulta de acceso
-
-`GET /perfil/mis-datos.json` (sesión obligatoria, enlazada en «Mi perfil») devuelve un JSON con `schemaVersion`, `exportedAt`, `account` (identificador, nombre visible, email de la persona, fecha de alta), `profile` (nombre, apodo por grupo, emoji, color, modo de avatar), `memberships` (grupo, rol, fecha de ingreso, apodo), `invitations` (las recibidas por su email), `legalAcceptances` (de `politica-y-aceptacion`, si existe) y `auditEvents` (los de `platform_audit_events` donde ella es la persona que actúa, sin metadatos de otras personas). No incluye los movimientos ni las personas de los grupos: para eso está la exportación de cada grupo, que se enlaza desde la misma pantalla. Registra `account_exported` en `platform_audit_events` (sin grupo). Es gratuito, está sujeto al limitador y funciona aun con una versión de términos sin aceptar. Es la respuesta a una consulta de acceso (Ley 1581, art. 8 f; Decreto 1074, art. 2.2.2.25.4.2) y la que la pantalla de baja de cuenta ofrece antes de borrar.
+`docs/HOMESUITE_CUENTAS_CLARAS_EXPORTACION.md` incluye JSON Schema cerrado para grupo y cuenta, tipos/campos anidados, versiones, unidades, fechas y cálculo. Tests validan documentos reales owner/member/account contra ese bloque, reglas por rol y negativas de tipos/campos adicionales. Fidelidad recalcula desde partes activas con `validateEntryDraft`; redondeo100,00/3, unión, transferencia anulada, anulación y dos monedas con importación deben coincidir exactamente con `balances` y aplicación. Snapshots históricos de revisiones no se normalizan.
 
 ## Risks / Trade-offs
 
-- [Un archivo grande armado en memoria puede exceder el tiempo o la memoria del Worker con mucho más que ~2.500 filas] → se mide en staging con el caso real; si hace falta, otro cambio para paginar o transmitir por partes.
-- [Incluir nombres de integrantes amplía lo que sale] → son los mismos nombres que la aplicación ya muestra a cualquier integrante; los emails quedan fuera.
-- [Subir a versión 4 puede confundir a quien procesa archivos viejos] → el documento registra los cambios entre 3 y 4 y la regla aditiva.
-- [Escribir una fila de auditoría en un GET] → es la única escritura, queda limitada por el limitador y no toca el libro.
-- [Un CSV con nombres facilita copiar los datos] → los nombres ya están a la vista de todo integrante.
+El archivo sigue armado en memoria: medición D1 remota ~2500 movimientos y descarga en teléfono físico quedan pendientes, sin límite garantizado inventado. El snapshot reduce N+1 y viajes al binding, pero no demuestra escala ilimitada. El propio evento export está fuera del archivo. Los textos legales preparan versión22/11/2026 con constantes coincidentes; requieren lectura humana y publicación autorizada aparte.
 
 ## Migration Plan
 
-Sin migración de esquema. Despliegue compatible hacia adelante: el Worker nuevo responde `schemaVersion: 4` y las rutas conservan sus direcciones. Reversión: volver al Worker anterior; los eventos `ledger_exported` ya escritos quedan inofensivos en `platform_audit_events`.
-
-## Relación con `colaboracion-y-exportacion-del-libro`
-
-Este cambio absorbe su capacidad `exportacion-y-archivo-del-libro` en lo que a exportar se refiere (archivar y restaurar ya existen por otros cambios). La recomendación sobre ese cambio activo está en el reporte del PR y en `salir-y-quitar-integrantes`/`eliminacion-de-grupos`, que cubren lo que quedaba de «revocar miembros» y de «eliminación definitiva».
-
-## Decisions de Pablo (2026-11-02)
-
-Definitivas; no se reabren en este change.
-
-- **Exporta cualquier integrante** (hoy y MVP §4). Ver D4: el contenido depende del rol, pero la posibilidad de exportar no.
+Este change no añade migración propia; depende de la migración0016 del change de comentarios en la rama apilada. No se consulta sqlite_master ni se entrega una exportación silenciosamente incompleta si falta esa dependencia. Worker anterior sigue compatible con esquema aditivo de comentarios; eventos nuevos de plataforma son inocuos para rollback. Staging, merge y producción requieren órdenes independientes.
 
 ## Open Questions
 
-Propuestas por decidir (con su valor por defecto):
-
-1. **CSV:** una sola tabla con nombres agregados, sin archivo de repartos aparte. Por defecto.
-2. **Emails de integrantes e invitados en el JSON:** excluidos. Por defecto; incluirlos exige cambiar la política de privacidad.
-3. **Escala:** el límite de tamaño y el uso de streaming se deciden tras medir contra D1 remota con el caso real (~2.500 filas). Por defecto no se pagina.
-4. **Auditar también las exportaciones CSV:** sí, con `format: "csv"`. Por defecto.
-5. **Contenido de «mis datos»:** perfil, grupos y roles, invitaciones recibidas (con su propio email), aceptaciones y eventos de auditoría propios. Por defecto no incluye los datos de otras personas; la lista exacta se confirma contra la política de privacidad.
+No quedan decisiones de formato/rol por reabrir. La necesidad de streaming/límite operativo se determina tras medición remota, pendiente de ejecución autorizada. Revisión humana de los textos legales y prueba física siguen pendientes; escribirlos no acredita aprobación.
