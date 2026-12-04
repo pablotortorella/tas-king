@@ -33,7 +33,7 @@ Una persona puede quejarse ante la Superintendencia de Industria y Comercio solo
 
 El repositorio es público: **la planilla no se guarda en él.** Vive en una hoja privada de Pablo (por ejemplo, una hoja de cálculo propia) y se exporta a CSV, fuera del repositorio, cuando se quiere medir. El repositorio ignora `solicitudes*.csv` y `planilla-solicitudes*` por si se copia uno por error.
 
-Una fila por solicitud. Columnas (en minúscula y sin tildes si se exporta para la calculadora):
+Una fila por solicitud. Hay una plantilla con las columnas y una fila ficticia en [`docs/plantillas/plantilla-solicitudes-datos.csv`](plantillas/plantilla-solicitudes-datos.csv): copiala **fuera del repositorio**, borrá la fila de ejemplo y usala como planilla. Columnas (en minúscula y sin tildes si se exporta para la calculadora):
 
 | Columna | Contenido |
 |---|---|

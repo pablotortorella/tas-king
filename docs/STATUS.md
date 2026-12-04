@@ -45,6 +45,11 @@ de versión, migraciones aplicadas, smoke y quién verificó qué. Una verificac
 posterior (por ejemplo, una prueba en un dispositivo real) se agrega como entrada
 propia, con su fecha.
 
+### 2026-12-04 — verificación: aceptación de los textos legales en un teléfono real
+
+Sin publicación. Pablo informó que, en producción, entró con Google desde un **Motorola Edge 50 con Firefox**, vio el aviso y la
+pantalla de aceptación y aceptó sin problemas (change `politica-y-aceptacion`, tarea 8.2). Lo registró en la página «Mesa de cierre».
+
 ### 2026-11-20 — producción y staging: retiro de las tablas viejas de importación
 
 Por orden de Pablo («dale»): #166, change `importacion-como-movimientos`, tareas 7.1 y 7.2.

@@ -26,18 +26,24 @@ El Decreto 1074 de 2015, art. 2.2.2.25.5.2, permite la transmisión a un encarga
 
 | Proveedor | DPA y versión | Enlace | Lista de subencargados | Aceptado por Pablo el | Copia guardada |
 |---|---|---|---|---|---|
-| Cloudflare | Customer DPA, v6.4 (2026-04-03) según la investigación | <https://www.cloudflare.com/cloudflare-customer-dpa/> | <https://www.cloudflare.com/gdpr/subprocessors/cloudflare-services/> (actualizada el 2025-10-01 según la investigación) | **PENDIENTE: fecha** | **PENDIENTE** |
-| GitHub | Data Protection Agreement, versión de octubre de 2025 según la investigación | <https://github.com/customer-terms/github-data-protection-agreement> | la que publica GitHub en esa misma página | **PENDIENTE: fecha** | **PENDIENTE** |
+| Cloudflare | Customer DPA, v6.4, vigente desde el 2026-04-03 (comprobado en la página el 2026-12-04) | <https://www.cloudflare.com/cloudflare-customer-dpa/> | <https://www.cloudflare.com/gdpr/subprocessors/cloudflare-services/> (actualizada el 2025-10-01 según la investigación) | Leído el 2026-12-04. No hay botón ni firma: lo incorpora por referencia la sección 6.1 del [contrato de autoservicio](https://www.cloudflare.com/terms/) | Sí, PDF guardado por Pablo |
+| GitHub | Data Protection Agreement | <https://github.com/customer-terms/github-data-protection-agreement> | la que publica GitHub en esa misma página | Leído el 2026-12-04. **No aplica a esta cuenta**: ver abajo | Sí, PDF guardado por Pablo |
 | Google | no aplica: no actúa por cuenta de HomeSuite | [Política de datos de usuario de las API de Google](https://developers.google.com/terms/api-services-user-data-policy) | no aplica | no aplica | no aplica |
+
+**Lo que se comprobó el 2026-12-04 al leer los textos:**
+
+- **Cloudflare.** La sección 6.1 del contrato de autoservicio (actualizado el 12 de septiembre de 2025) dice que, si el contenido incluye datos personales de personas de la Unión Europea o del Reino Unido, o información personal según la ley de California, Cloudflare los trata conforme a su DPA, «which is hereby incorporated by reference». La cuenta gratuita está dentro de ese contrato (sección 2.6, «Free Services»), pero la incorporación del DPA está condicionada a esos datos: **no menciona datos de Colombia ni de otros países**. Pablo respondió que aplica a la cuenta gratuita; la condición queda anotada como límite.
+- **GitHub.** El DPA «forms part of the GitHub Customer Agreement», y la página de contratos dice que el DPA «applies to the processing of data for GitHub Enterprise Cloud, GitHub Enterprise (Unified), GitHub Teams, and GitHub Copilot». Los Términos de servicio que rigen una cuenta personal gratuita no incorporan ningún DPA: sólo la declaración de privacidad, donde GitHub actúa como responsable. **Con la cuenta actual, el respaldo diario corre en GitHub sin contrato de transmisión.** Pendiente de decisión de Pablo: aceptar el riesgo, cifrar el respaldo antes de que salga del servidor temporal o sacar el respaldo de GitHub.
+- **Tarea 6.3:** Pablo decidió el 2026-12-04 no sumar por ahora las cláusulas de la RIPD ni una declaración propia (riesgo aceptado).
 
 Los enlaces y las versiones salen de la investigación del 2026-11-02 (resúmenes automáticos de las páginas oficiales); **hay que releerlos en un navegador** antes de citarlos en un texto publicado.
 
 ## Tareas de Pablo
 
-- [ ] Leer y aceptar el DPA de Cloudflare desde la cuenta de Cloudflare; anotar fecha y versión arriba y, si el proveedor lo permite, guardar una copia.
-- [ ] Leer y aceptar el DPA de GitHub desde la cuenta de GitHub; anotar fecha y versión y guardar una copia.
-- [ ] Preguntar a cada proveedor si su DPA aplica al plan gratuito (ver «No verificado»).
-- [ ] Decidir con una persona abogada si hace falta agregar las cláusulas modelo de la RIPD o una declaración propia que obligue a los encargados a aplicar la política del responsable (tarea 6.3); anotar la conclusión acá.
+- [x] Leer y aceptar el DPA de Cloudflare desde la cuenta de Cloudflare; anotar fecha y versión arriba y, si el proveedor lo permite, guardar una copia. Hecho el 2026-12-04.
+- [x] Leer y aceptar el DPA de GitHub desde la cuenta de GitHub; anotar fecha y versión y guardar una copia. Leído y guardado el 2026-12-04; no aplica a la cuenta personal gratuita.
+- [x] Preguntar a cada proveedor si su DPA aplica al plan gratuito (ver «No verificado»). Resuelto leyendo los textos el 2026-12-04 (arriba), sin consultar a los proveedores.
+- [x] Decidir con una persona abogada si hace falta agregar las cláusulas modelo de la RIPD o una declaración propia que obligue a los encargados a aplicar la política del responsable (tarea 6.3); anotar la conclusión acá. Decidido el 2026-12-04: no por ahora, riesgo aceptado.
 - [ ] Revisar en Google Cloud el estado de la pantalla de consentimiento (en pruebas o publicada), que incide en el texto del aviso de acceso (pregunta abierta 9 del design).
 
 ## Respaldo en GitHub
@@ -61,7 +67,7 @@ El respaldo diario corre en un servidor temporal de GitHub Actions (`.github/wor
 
 ## No verificado
 
-- Si el DPA de Cloudflare aplica a una cuenta de plan gratuito, y si el de GitHub aplica a una cuenta personal gratuita (los textos no lo aclaran).
+- Si el DPA de Cloudflare alcanza a datos de personas de Colombia u otros países fuera de la Unión Europea, el Reino Unido y California (la sección 6.1 sólo nombra esos).
 - Dónde se almacenan y procesan realmente D1 y R2 (la ubicación de D1 es una indicación, no una garantía; por eso la política no promete un país).
 - Si hay una versión de la lista de países con nivel adecuado de la SIC posterior a la de 2022.
 - Que los enlaces y las versiones de los DPA citados sean los vigentes.

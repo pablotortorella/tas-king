@@ -77,9 +77,12 @@ Cada tarea redacta el texto propuesto en un commit aparte del código; ninguno s
 - [x] 6.1 Escribir `docs/HOMESUITE_ENCARGADOS.md`: proveedor, papel, país, datos tratados, versión del DPA, fecha de aceptación, enlace a su lista de subencargados y la base de la transmisión (Decreto 1074, art. 2.2.2.25.5.2), con la lista de lo no verificado (aplicabilidad a planes gratuitos, ubicación de D1 y R2, versión vigente de la lista de países de la SIC)
   - Hecho: `docs/HOMESUITE_ENCARGADOS.md`, con la lista de lo no verificado. Las fechas de aceptación de los DPA quedan como **PENDIENTE** (6.2).
 - [ ] 6.2 Pablo revisa y acepta los DPA de Cloudflare (v6.4) y GitHub (octubre de 2025) desde sus cuentas, anota fecha y versión en el documento y, si el proveedor lo permite, guarda una copia; consultar a cada proveedor si el DPA aplica al plan gratuito
-  - **Espera a Pablo.** Los campos «PENDIENTE» están en `docs/HOMESUITE_ENCARGADOS.md`.
-- [ ] 6.3 Evaluar con una persona abogada si hace falta agregar las cláusulas modelo de la RIPD o una declaración propia que obligue a los encargados a aplicar la política del responsable; registrar la conclusión
-  - **Espera a Pablo** (con una persona abogada).
+  - 2026-12-04, Pablo leyó los dos DPA y guardó copia de cada uno.
+    - **Cloudflare:** no se firma ni se acepta con un botón; el contrato de autoservicio (Self-Serve Subscription Agreement, sección 6.1) lo incorpora por referencia, pero sólo para datos de personas de la Unión Europea, del Reino Unido o cubiertos por la ley de California.
+    - **GitHub:** el DPA forma parte del GitHub Customer Agreement, que según GitHub cubre Enterprise Cloud, Enterprise, Team y Copilot comprados directamente; una cuenta personal gratuita se rige por los Términos de servicio y la declaración de privacidad, sin DPA.
+    - Sin marcar: queda la decisión de Pablo sobre el respaldo en GitHub sin DPA (ver `docs/HOMESUITE_ENCARGADOS.md`).
+- [x] 6.3 Evaluar con una persona abogada si hace falta agregar las cláusulas modelo de la RIPD o una declaración propia que obligue a los encargados a aplicar la política del responsable; registrar la conclusión
+  - Decidido por Pablo el 2026-12-04: **no por ahora**. Queda como riesgo aceptado, con la constancia de los DPA y la lectura por analogía del Decreto 1074 (art. 2.2.2.25.5.2). Coincide con su decisión de no pedir lectura de una persona abogada para los textos.
 
 ## 7. Respaldo en GitHub
 
@@ -91,10 +94,10 @@ Cada tarea redacta el texto propuesto en un commit aparte del código; ninguno s
 ## 8. Verificación
 
 - [x] 8.1 Verificar con E2E en 390 px y escritorio (claro y oscuro) el aviso, el pie y la pantalla de aceptación: controles de al menos 44 px, sin desborde horizontal; extender las auditorías de contraste y desborde
-  - Hecho 2026-11-04: `apps/app/e2e/legal.spec.js` (aviso, pie y `/aceptar` en 390 px y escritorio, claro y oscuro: enlaces y botones de al menos 44 px, sin desborde horizontal, contraste) y una prueba nueva en `apps/app/e2e-remanso/remanso.spec.js` para el aviso de Remanso. Las auditorías de contraste y desborde existentes de `design.spec.js` recorren ahora también el pie. **Excepción:** Remanso no lleva el pie (su inicio y su cierre se diseñaron para verse completos sin desplazarse y el pie no entra); allí los enlaces aparecen junto al botón de acceso. Pablo decide si prefiere relajar ese límite.
-- [ ] 8.2 Probar a mano en un teléfono real el acceso con el aviso y la nueva aceptación, y registrar modelo y navegador
+  - Hecho 2026-11-04: `apps/app/e2e/legal.spec.js` (aviso, pie y `/aceptar` en 390 px y escritorio, claro y oscuro: enlaces y botones de al menos 44 px, sin desborde horizontal, contraste) y una prueba nueva en `apps/app/e2e-remanso/remanso.spec.js` para el aviso de Remanso. Las auditorías de contraste y desborde existentes de `design.spec.js` recorren ahora también el pie. **Excepción:** Remanso no lleva el pie (su inicio y su cierre se diseñaron para verse completos sin desplazarse y el pie no entra); allí los enlaces aparecen junto al botón de acceso. Pablo decide si prefiere relajar ese límite. **Decidido por Pablo el 2026-12-04: se mantiene la excepción** (Remanso sin pie, con los enlaces junto al botón de acceso).
+- [x] 8.2 Probar a mano en un teléfono real el acceso con el aviso y la nueva aceptación, y registrar modelo y navegador
   - 2026-11-20: Pablo confirmó en producción el acceso con Google, la aceptación de los términos y la declaración de edad, sin informar el dispositivo. Falta el teléfono real.
-  - **Espera a Pablo** (teléfono real).
+  - Hecho el 2026-12-04: Pablo informó que lo probó en un **Motorola Edge 50 con Firefox**: vio el aviso y la pantalla de aceptación, todo bien (registrado en STATUS).
 - [x] 8.3 Registrar en STATUS que las dos cuentas existentes pasan por la puerta en su primera visita y que el inicio de sesión real con Google sigue siendo una prueba manual
   - Hecho: bloque del 2026-11-04 en `docs/STATUS.md` (las dos cuentas pasarán por la puerta en su primera visita; no verificado en producción; el login real con Google sigue siendo manual).
 
