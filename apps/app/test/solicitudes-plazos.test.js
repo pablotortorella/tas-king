@@ -9,15 +9,15 @@ import {
 } from "../../../scripts/solicitudes-plazos.mjs";
 
 // Calculadora de plazos de las solicitudes de datos (Ley 1581, arts. 14 y 15): días hábiles de Colombia, fines de semana, un festivo y las
-// prórrogas. Los festivos del archivo configurable NO están verificados contra el calendario oficial (ver scripts/festivos-colombia.json).
+// prórrogas. Los festivos del archivo configurable los aprobó Pablo el 2026-12-04 (ver scripts/festivos-colombia.json).
 const holidays = loadHolidays();
 const d = (text) => parseIsoDate(text);
 const iso = (date) => formatIsoDate(date);
 const SCRIPT = fileURLToPath(new URL("../../../scripts/solicitudes-plazos.mjs", import.meta.url));
 
 describe("festivos de Colombia", () => {
-  it("el archivo configurable coincide con la regla calculada y avisa que no está verificado", () => {
-    expect(holidays.verificado).toBe(false);
+  it("el archivo configurable coincide con la regla calculada y está marcado como verificado", () => {
+    expect(holidays.verificado).toBe(true);
     for (const [year, days] of holidays.years) expect([...days].sort()).toEqual(festivosColombia(year));
     expect([...holidays.years.keys()]).toEqual(expect.arrayContaining([2026, 2027]));
   });

@@ -136,7 +136,7 @@ node scripts/solicitudes-plazos.mjs ~/ruta/privada/solicitudes.csv --hoy 2026-11
 
 Usa `scripts/festivos-colombia.json` (festivos 2026 a 2028, calculados con la regla de la Ley 51 de 1983 y la fecha de Pascua). Si falta el año de una fecha que necesita, el script falla en lugar de contar mal. El informe imprime identificador, tipo y fechas; nunca contenido.
 
-**Lo no verificado:** los festivos **no se compararon con el calendario oficial**; el archivo lo dice (`verificado: false`) y el script avisa en cada corrida. Pablo debe revisarlos una vez por año (por ejemplo con el calendario del Ministerio del Trabajo) y, cuando lo haga, poner `verificado: true`, la fuente y la fecha. Las lecturas conservadoras de la sección «Cómo cuenta la calculadora» tampoco las confirmó una persona abogada.
+**Festivos:** Pablo aprobó las fechas de 2026 a 2028 el 2026-12-04 (`verificado: true` en el archivo). Al sumar un año nuevo hay que revisarlo igual; mientras el archivo diga `verificado: false`, el script avisa en cada corrida. **Lo no verificado:** Las lecturas conservadoras de la sección «Cómo cuenta la calculadora» tampoco las confirmó una persona abogada.
 
 ## Revisión semanal
 
