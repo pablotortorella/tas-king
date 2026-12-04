@@ -62,7 +62,7 @@ export function registerConsoleRoutes(app) {
     const content = await tabContent(c, tab, access);
     await auditConsoleOpened(c.env.DB, { userId: access.session.user_id, tab });
     const label = CONSOLE_TABS.find((item) => item.id === tab).label;
-    return c.html(page(`Consola · ${label}`, `${consoleNav(access.tabs, tab)}${content}`, { wide: true }));
+    return c.html(page(`Consola · ${label}`, `${consoleNav(access.tabs, tab)}${content}`, { wide: true, bodyClass: "consola" }));
   });
 
   // API de lectura, con los mismos permisos por pestaña. El ranking de Tareas viaja sólo para dueños.

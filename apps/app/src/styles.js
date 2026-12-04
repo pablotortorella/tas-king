@@ -271,6 +271,25 @@ const CONSOLE_CSS = `
 .chart-legend li{display:flex;align-items:center;gap:6px}.chart-key{display:inline-block;width:22px;height:0;border-top:3px solid currentColor}
 .chart-key.chart-s1{color:var(--accent-text)}.chart-key.chart-s2{color:var(--coral-text);border-top-style:dashed}.chart-key.chart-s3{color:var(--ink-2);border-top-style:dotted}
 .chart-table summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--accent-text)}
+.button.is-disabled{opacity:.45;cursor:default}
+/* Aspecto propio de la consola (opción B, elegida por Pablo el 2026-12-04): letra del sistema en pesos normales, cajas planas con
+   esquinas casi rectas y fondo gris neutro. No usa la Georgia ni los pesos gruesos del resto de la suite. */
+body.consola{background:var(--con-bg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif}
+body.consola h1,body.consola h2,body.consola h3{font-family:inherit;letter-spacing:0}
+body.consola h1{font-size:1.6rem;font-weight:600;margin:16px 0 8px}body.consola h2{font-size:1.1rem;font-weight:600}
+body.consola .eyebrow{display:none}
+body.consola .card{background:var(--con-surface);border:1px solid var(--con-line);border-radius:6px;box-shadow:none}
+body.consola .type-tabs{background:none;padding:0;gap:6px;border-radius:0;flex-wrap:wrap}
+body.consola .type-tabs a{flex:0 0 auto;border-radius:6px;font-weight:500;padding:0 14px;color:var(--ink-2)}
+body.consola .type-tabs a[aria-current=page]{background:var(--con-surface);color:var(--ink);box-shadow:0 0 0 1px var(--con-line);font-weight:600}
+body.consola .console-period{justify-content:flex-start;gap:12px 16px}
+body.consola .button{border-radius:6px;font-weight:500}
+body.consola .console-stats div{background:var(--con-surface);border-color:var(--con-line);border-radius:6px;padding:12px 14px}
+body.consola .console-stats dt{font-weight:400}body.consola .console-stats dd{font-size:1.4rem;font-weight:600}
+body.consola .console-table th{text-transform:none;letter-spacing:0}
+body.consola .console-table thead th{font-weight:500;font-size:.85rem;color:var(--ink-3)}
+body.consola .console-table th[scope=row]{font-weight:400;font-size:.95rem;color:var(--ink)}
+body.consola .console-table a[aria-current]{font-weight:600}
 `;
 
 export function appCss() {

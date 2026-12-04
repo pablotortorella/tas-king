@@ -117,6 +117,8 @@ Change [`consola-administracion-homesuite`](../../openspec/changes/consola-admin
 - **Local.** `npm run dev:consola` (puerto 8795) siembra una cuenta dueña (`consola@example.test`), una con rol de Tareas
   (`tareas-admin@example.test`), una sin rol (`sin-rol@example.test`) y estadística sintética. Se cambia de cuenta con
   `/api/local/session?as=<correo>`.
+- **Aspecto.** La consola tiene un aspecto propio, más liviano que el de la suite: letra del sistema, cajas planas y fondo gris
+  (`body.consola` en `styles.js`, colores `con-*` de `theme.js`). Decisión D13 del change.
 - **Secretos por ambiente.** Ver [operación](../homesuite/OPERACION.md#secretos-de-la-consola-y-de-la-estadística-de-uso).
 
 ## Límites

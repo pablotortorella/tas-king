@@ -153,6 +153,18 @@ Las acciones nuevas en `platform_audit_events` son:
 - **Alternativa:** anunciarla con la franja de 15 días (`upcoming`). Se descartó por defecto porque la consola sirve recién con datos, pero Pablo puede elegirla al revisar el texto.
 - **Decidido por Pablo (2026-12-04):** rige al publicarse, sin franja. Además, sale como una sola versión junto con la de la exportación de Codex (PR #179), para que cada persona acepte una vez.
 
+### D13. Aspecto propio de la consola
+
+- **Decisión de Pablo (2026-12-04):** la consola no usa el aspecto del resto de la suite, que le resultó cargado (Georgia negrita, cifras
+  en peso 800, encabezados en mayúsculas, tarjetas redondeadas sobre crema). Entre tres direcciones eligió la B: **letra del sistema**
+  (`system-ui`, sin archivo de fuente), **cajas planas** con esquinas de 6 px, **fondo gris neutro** y pesos normales.
+- **Cómo:** `bodyClass: "consola"` en las páginas de la consola y reglas `body.consola` en `styles.js`; los colores salen de
+  `con-bg`, `con-surface` y `con-line` de `theme.js`, con su contraste en `theme.test.js`. La barra superior y el pie siguen siendo los
+  de HomeSuite.
+- **Navegación de períodos:** las flechas van junto al título del período y «Siguiente» se ve siempre, desactivado en el período
+  actual, porque Pablo no encontró cómo ir a otros períodos cuando sólo aparecía «Anterior», separado a la derecha.
+- **Descartadas:** A (IBM Plex Sans, sin cajas, estilo informe) y C (Inter compacta y tenue).
+
 ## Risks / Trade-offs
 
 - **Con pocas personas, un conteo deja adivinar quién fue.** Por ejemplo, «Remanso: 1 sesión el martes». → La pestaña Suite la ve solo el dueño, y la política dice que la estadística es agregada.

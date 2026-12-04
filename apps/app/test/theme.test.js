@@ -23,6 +23,9 @@ const TEXT = [
   // Acento por producto (rótulo y borde de las tarjetas de herramientas): verde, terracota y ámbar.
   ["tool-tasks", "bg"], ["tool-tasks", "surface"], ["tool-expenses", "bg"], ["tool-expenses", "surface"],
   ["tool-calm", "bg"], ["tool-calm", "surface"],
+  // Consola de administración: textos sobre su fondo y sus cajas.
+  ["ink", "con-bg"], ["ink", "con-surface"], ["ink-2", "con-bg"], ["ink-2", "con-surface"], ["ink-3", "con-bg"], ["ink-3", "con-surface"],
+  ["accent-text", "con-bg"], ["accent-text", "con-surface"],
 ];
 const BORDERS = [["field", "surface"], ["field", "bg"], ["accent-line", "bg"], ["accent-line", "surface"]];
 

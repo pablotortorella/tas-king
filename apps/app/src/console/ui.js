@@ -67,7 +67,8 @@ function periodPicker(period) {
   // Al cambiar de tipo se va al período de ese tipo que contiene el último día del elegido (o hoy, si el elegido está en curso).
   const types = Object.values(SUITE_PERIODS).map((type) => `<a href="${suiteHref(type, period.anchorKeys[type])}"${type === period.type ? ' aria-current="page"' : ""}>${PERIOD_NAMES[type]}</a>`).join("");
   const previous = `<a class="button secondary" href="${suiteHref(period.type, period.previousKey, period.tool)}" aria-label="Período anterior">← Anterior</a>`;
-  const next = period.hasNext ? `<a class="button secondary" href="${suiteHref(period.type, period.nextKey, period.tool)}" aria-label="Período siguiente">Siguiente →</a>` : "";
+  // Sin período siguiente (el actual), el botón se ve desactivado para que se entienda que se puede navegar.
+  const next = period.hasNext ? `<a class="button secondary" href="${suiteHref(period.type, period.nextKey, period.tool)}" aria-label="Período siguiente">Siguiente →</a>` : `<span class="button secondary is-disabled" aria-disabled="true">Siguiente →</span>`;
   return `<nav class="type-tabs" aria-label="Tipo de período">${types}</nav><div class="console-period"><h2>${html(periodLabel(period.type, period.key))}</h2><div class="console-arrows">${previous}${next}</div></div>`;
 }
 
