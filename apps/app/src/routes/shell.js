@@ -7,6 +7,9 @@ import { renderSignInNotice, signInHref } from "../legal-ui.js";
 import { renderTools } from "../tools.js";
 import { escapeHtml } from "../ui-parts.js";
 
+import { exportableGroups } from "../account-export.js";
+import { renderOwnExports } from "../export-ui.js";
+
 const html = escapeHtml;
 const TOOLS = renderTools();
 
@@ -36,18 +39,18 @@ export function registerShellRoutes(app, { authConfig, localUser }) {
 
   app.get("/perfil", async (c) => {
     const host = new URL(c.req.url).hostname;
-    const localEmail = host === "localhost" || host === "127.0.0.1" ? localUser(c) : null;
+    const session = await signedInUser(c);
+    const localEmail = !session && (host === "localhost" || host === "127.0.0.1") ? localUser(c) : null;
     if (localEmail) {
       const user = await ensureLocalUser(c.env.DB, localEmail);
       const profile = await readOwnProfile(c.env.DB, user.id);
       return c.html(page("Mi perfil", renderProfileForm(profile, "", c.req.query("guardado") === "1")));
     }
     const secret = sessionSecret(c.env);
-    const session = await signedInUser(c);
     if (!session || !secret) return c.redirect("/auth/google?returnTo=%2Fperfil", 302);
     const profile = await readOwnProfile(c.env.DB, session.user_id);
     const csrfToken = await createCsrfToken({ sessionId: session.id, secret });
-    return c.html(page("Mi perfil", renderProfileForm(profile, csrfToken, c.req.query("guardado") === "1")));
+    return c.html(page("Mi perfil", renderProfileForm(profile, csrfToken, c.req.query("guardado") === "1") + renderOwnExports(await exportableGroups(c.env.DB, session.user_id))));
   });
 
   app.get("/profile.js", (c) => c.body(PROFILE_CLIENT_SCRIPT, 200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "public, max-age=3600" }));

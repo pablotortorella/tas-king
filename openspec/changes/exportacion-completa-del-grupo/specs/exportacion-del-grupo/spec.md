@@ -6,7 +6,7 @@ Define qué exporta HomeSuite de un grupo de Cuentas Claras, en qué formato, pa
 
 ### Requirement: La exportación JSON contiene todo lo que el grupo guarda para la persona que exporta
 
-La exportación JSON SHALL incluir, con ids estables, el grupo (nombre, descripción, emoji, color, fechas y estado de archivo), los integrantes con rol y fecha de ingreso, las personas del grupo (incluidas las unidas, con la persona de destino), las uniones de personas, las categorías, los movimientos con partes de efectivo, repartos y efectos, las revisiones, los eventos del libro, las recategorizaciones, los lotes de importación y sus filas de origen, y los saldos por persona y moneda. SHALL declarar `schemaVersion` y el momento de exportación. Los importes SHALL expresarse en unidad menor con su moneda. La exportación SHALL NOT incluir lotes o filas que todavía no se publicaron.
+La exportación JSON SHALL incluir, con ids estables, el grupo (nombre, descripción, emoji, color, fechas y estado de archivo), los integrantes con rol y fecha de ingreso, las personas del grupo (incluidas las unidas, con la persona de destino), las uniones de personas, las categorías, los movimientos con partes de efectivo, repartos y efectos, las revisiones, los comentarios con movimiento, autor, cuerpo y fecha, los eventos del libro, las recategorizaciones, los lotes de importación y sus filas de origen, y los saldos por persona y moneda. SHALL declarar `schemaVersion` y el momento de exportación. Los importes SHALL expresarse en unidad menor con su moneda. La exportación SHALL NOT incluir lotes o filas que todavía no se publicaron.
 
 #### Scenario: Exportar un grupo completo
 
@@ -25,7 +25,7 @@ La exportación JSON SHALL incluir, con ids estables, el grupo (nombre, descripc
 
 ### Requirement: El contenido depende del rol y no incluye emails
 
-La exportación SHALL incluir exactamente lo que la aplicación muestra a quien exporta. La persona titular SHALL recibir además las invitaciones (con su estado, fechas y persona vinculada) y los eventos de auditoría de la plataforma del grupo; un integrante SHALL NOT recibir esas dos secciones. Ninguna exportación SHALL contener el email de un integrante ni de una persona invitada.
+La exportación SHALL incluir exactamente lo que la aplicación muestra a quien exporta. La persona titular SHALL recibir además las invitaciones (con su estado, fechas y persona vinculada) y los eventos de auditoría de la plataforma del grupo; un integrante SHALL NOT recibir esas dos secciones. La exportación del grupo SHALL NOT incluir campos estructurados de email de integrantes o invitados. SHALL preservar el texto aportado por usuarios y los snapshots/filas de origen, sin eliminar automáticamente emails escritos allí.
 
 #### Scenario: Un integrante exporta
 
@@ -35,7 +35,7 @@ La exportación SHALL incluir exactamente lo que la aplicación muestra a quien 
 #### Scenario: Sin emails
 
 - **WHEN** se exporta un grupo con una invitación pendiente a un email
-- **THEN** ningún archivo exportado contiene ese email
+- **THEN** ningún campo estructurado de contacto del archivo contiene ese email
 
 ### Requirement: Solo integrantes exportan y la respuesta no revela grupos ajenos
 
@@ -76,7 +76,7 @@ El CSV SHALL tener una fila por efecto de la versión vigente de cada movimiento
 
 ### Requirement: Cada exportación queda auditada sin modificar el libro
 
-Cada exportación SHALL registrar en la auditoría de la plataforma quién exportó, el grupo, el formato y la revisión del libro leída antes de armar el archivo. Exportar SHALL NOT cambiar la revisión del libro. El número de exportaciones por persona SHALL estar limitado y, al superar el límite, el servidor SHALL responder 429.
+Cada exportación SHALL registrar en la auditoría de la plataforma quién exportó, el grupo, el formato y la revisión del libro leída dentro del mismo snapshot transaccional que el contenido y la autorización. Exportar SHALL NOT cambiar la revisión del libro. El número de exportaciones por persona SHALL estar limitado y, al superar el límite, el servidor SHALL responder 429.
 
 #### Scenario: Registro de la exportación
 
@@ -124,3 +124,32 @@ Una persona autenticada SHALL poder descargar, desde «Mi perfil», un JSON con 
 
 - **WHEN** alguien sin sesión pide `/perfil/mis-datos.json`
 - **THEN** se le pide iniciar sesión y no recibe datos
+
+
+### Requirement: La exportación del grupo es una lectura coherente
+
+El servidor SHALL leer autorización/rol vigentes, revisión, movimientos, partes, historia y comentarios en una sola transacción D1. SHALL NOT entregar un archivo que mezcle partes y movimientos de versiones distintas. Una membresía revocada entre resolución del grupo y snapshot SHALL recibir 404.
+
+#### Scenario: Corrección concurrente
+
+- **WHEN** una corrección ocurre durante una exportación
+- **THEN** el documento refleja íntegramente el estado anterior o posterior, y sus saldos se recalculan exactamente
+
+#### Scenario: Comentarios de movimientos visibles
+
+- **WHEN** existen comentarios de movimientos normales o importados publicados
+- **THEN** el JSON incluye su lista con ids, movimiento, autor, cuerpo y fecha, sin incluir comentarios de lotes pendientes ni grupos ajenos
+
+### Requirement: Los datos de plataforma son accesibles sin aceptar textos nuevos
+
+La pantalla `/perfil/exportaciones` SHALL reunir la descarga propia y enlaces a grupos, y SHALL estar enlazada desde `/aceptar` y el perfil. Las pantallas y descargas de exportación SHALL ser accesibles con términos pendientes, sin eximir edición del perfil. Todas sus respuestas, incluidos errores y redirecciones, SHALL llevar `Cache-Control: private, no-store`. La interfaz SHALL aclarar que la descarga propia cubre plataforma y membresías de Cuentas Claras y que el contenido TasKing se exporta desde Tareas según permisos por tablero.
+
+#### Scenario: Términos pendientes
+
+- **WHEN** una persona no aceptó la nueva versión y abre `/aceptar`
+- **THEN** puede acceder a sus descargas sin aceptarla, mientras `/perfil` sigue protegido por la puerta
+
+#### Scenario: Error o límite de cuenta
+
+- **WHEN** la descarga propia responde 303, 429, 503 o 500
+- **THEN** conserva no-store y no entrega datos ajenos ni un archivo exitoso sin auditoría

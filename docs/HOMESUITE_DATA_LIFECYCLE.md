@@ -69,3 +69,5 @@ Pablo autorizó expresamente el 2026-10-27 preparar recursos productivos vacíos
 antes de completar estos controles. Se crearon D1, R2 y un Worker sin rutas ni
 tráfico; esta excepción puntual no habilita uso real ni elimina los bloqueos
 restantes. Ver [STATUS](STATUS.md) y [recuperación](HOMESUITE_RECOVERY.md).
+
+Contrato de exportación de producto: [Cuentas Claras y datos propios de plataforma](HOMESUITE_CUENTAS_CLARAS_EXPORTACION.md). La implementación se verifica con esquema documental, fidelidad por moneda, roles y snapshot coherente; medición remota y descarga física en teléfono requieren evidencia propia. No acredita los demás controles de eliminación/restauración ni sustituye respaldos.

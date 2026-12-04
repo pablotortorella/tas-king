@@ -96,3 +96,7 @@ Los escenarios concretos se detallan en las specs; no duplicarlos aquí.
 Su versión y estado por pantalla no acreditan implementación ni aceptación. Al
 aplicar diseño preservar contratos POST, CSRF, rutas, permisos y estados; verificar
 los cambios de estructura con las suites de plataforma y producto de la rama.
+
+## Exportación
+
+Formato, contenido por rol, comentarios, privacidad y recálculo de saldos en el [contrato de exportación](../HOMESUITE_CUENTAS_CLARAS_EXPORTACION.md). El change `exportacion-completa-del-grupo` reúne JSON completo/CSV legible y datos propios de plataforma; no es un respaldo operativo ni una restauración desde la interfaz. La descarga propia no abarca contenido TasKing: se exporta desde Tareas con permisos por tablero. Evidencia y límites de verificación se registran en STATUS; no inferir publicación de este contrato.

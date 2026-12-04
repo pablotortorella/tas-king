@@ -101,10 +101,9 @@ describe("qué está pendiente de aceptar", () => {
   });
 
   it("solo valen las versiones que el sistema publicó", () => {
-    expect(sanitizeVersions({ terms: "2026-11-20", privacy: "1999-01-01", otro: "2026-11-20" })).toEqual({ terms: "2026-11-20" });
-    expect(sanitizeVersions({ privacy: "2026-11-19" })).toEqual({ privacy: "2026-11-19" });
-    // Los borradores del 2026-11-04 y del 2026-11-13 nunca se publicaron. Los términos del 2026-11-19 sí se publicaron, pero los
-    // reemplazó la versión del 2026-11-20 (coautoría de Codex): quien aceptó la anterior vuelve a pasar por /aceptar.
+    expect(sanitizeVersions({ terms: "2026-11-22", privacy: "1999-01-01", otro: "2026-11-22" })).toEqual({ terms: "2026-11-22" });
+    expect(sanitizeVersions({ privacy: "2026-11-22" })).toEqual({ privacy: "2026-11-22" });
+    // Los borradores y las versiones anteriores no satisfacen la nueva versión configurada en esta rama.
     expect(sanitizeVersions({ terms: "2026-11-04" })).toEqual({});
     expect(sanitizeVersions({ terms: "2026-11-13" })).toEqual({});
     expect(sanitizeVersions({ terms: "2026-11-19" })).toEqual({});
@@ -127,7 +126,7 @@ describe("la puerta de nueva aceptación", () => {
   it.each([
     ["GET", "/aceptar"], ["POST", "/aceptar"], ["POST", "/auth/logout"], ["GET", "/auth/google"], ["GET", "/auth/callback"],
     ["GET", "/healthz"], ["GET", "/app.css"], ["GET", "/ledger-ui.js"], ["GET", "/shell.js"],
-    ["GET", "/groups/casa/ledger/export.json"], ["GET", "/groups/casa/ledger/export.csv"],
+    ["GET", "/perfil/mis-datos.json"], ["GET", "/perfil/exportaciones"], ["GET", "/groups/casa/ledger/export"], ["GET", "/groups/casa/ledger/export.json"], ["GET", "/groups/casa/ledger/export.csv"],
     ["GET", "/sw.js"], ["GET", "/pwa.js"], ["GET", "/manifest.webmanifest"], ["GET", "/sin-conexion"], ["GET", "/sin-conexion/jardin-zen"],
     ["GET", "/sin-conexion/remanso"],
   ])("%s %s sigue disponible con una versión pendiente", (method, path) => {

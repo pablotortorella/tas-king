@@ -1,43 +1,46 @@
 ## 1. Contrato del formato
 
-- [ ] 1.1 Escribir `docs/HOMESUITE_CUENTAS_CLARAS_EXPORTACION.md` con cada sección del JSON versión 4, los tipos, la unidad menor de los importes, el cálculo de saldos, el contenido por rol y la regla de versionado; verificar que los enlaces resuelven y corregir el «2» de `ANALISIS-APLICACION.md`
-- [ ] 1.2 Escribir la prueba de esquema que lee el documento y compara con una exportación de ejemplo (secciones y campos); verificar que falla al agregar un campo sin documentarlo
+- [x] 1.1 Documentar JSON grupo v4 y cuenta v1, secciones/campos/tipos, unidades, cálculo, contenido por rol, cobertura propia y regla de versionado; corregir el «2» de ANALISIS-APLICACION.
+- [x] 1.2 Validar documentos reales con JSON Schema del Markdown (owner/member/account), con negativas de campos requeridos, tipos y campos internos adicionales; sin generar el esquema desde la implementación.
 
-## 2. Contenido del JSON
+## 2. Contenido y snapshot del JSON
 
-- [ ] 2.1 Extender `exportLedger` con `group`, `members`, `personMerges`, `recategorizations`, `balances`, `ledgerRevision` y `exportedBy`, y subir `schemaVersion` a 4; verificar con una prueba de integración D1 que cada sección aparece y que lo oculto (lotes sin publicar) sigue excluido
-- [ ] 2.2 Agregar `invitations` (sin email) y `auditEvents` solo para la persona titular, filtrando por rol dentro de la misma función; verificar con pruebas de integración que un integrante no los recibe y que ningún archivo contiene un email de prueba
-- [ ] 2.3 Leer la revisión del libro antes de armar el archivo y devolverla en `ledgerRevision`; verificar con una prueba que una escritura concurrente produce una revisión anterior (falla segura)
+- [x] 2.1 Incorporar grupo, integrantes, uniones y elementos, recategorizaciones y elementos, saldos, revisión y actor; conservar datos anteriores e importados como movimientos normales.
+- [x] 2.2 Invitaciones sin email y auditoría solo titular, con proyecciones explícitas. Verificar ausencia de contacto estructurado ajeno sin borrar texto aportado/raw import/snapshots.
+- [x] 2.3 Leer autorización, revisión y todo el contenido en una transacción D1 batch; verificar revocación entre resolución/snapshot y corrección concurrente sin mezclar versiones.
+- [x] 2.4 Incluir comentarios mediante commentsForExportStatement del change paralelo; verificar autores/cuerpo/fecha y exclusión de comentarios de importaciones pendientes.
 
 ## 3. Fidelidad
 
-- [ ] 3.1 Escribir la prueba de fidelidad (100,00 entre 3, unión de personas, anulación, dos monedas, lote importado) que recalcula los saldos desde el JSON con las funciones de dominio y compara con la aplicación y con `balances`; verificar que falla si se altera un importe del archivo
+- [x] 3.1 Recalcular desde partes activas del export con dominio: 100,00 / 3, unión, transferencia anulada, anulación, dos monedas e importación; comparar exactamente con balances y aplicación. Alterar importe debe fallar.
 
 ## 4. CSV, auditoría y límites
 
-- [ ] 4.1 Agregar `participante` y `cargado_por` al CSV conservando la protección contra fórmulas; verificar con pruebas unitarias (nombres, comillas, `=`/`+`/`-`/`@`)
-- [ ] 4.2 Registrar `ledger_exported` en `platform_audit_events` (formato y revisión) sin subir `expense_ledgers.revision`; verificar con una prueba de integración que la revisión no cambia y que una vista previa de importación abierta sigue válida
-- [ ] 4.3 Aplicar el limitador a las rutas de exportación y verificar el 429 con el mensaje habitual; verificar que 404 (persona ajena) y el pedido de iniciar sesión (sin sesión) no cambian
+- [x] 4.1 Añadir participante/cargado_por al final preservando columnas, BOM, CRLF y protección de fórmulas/comillas/saltos.
+- [x] 4.2 Auditar JSON/CSV en plataforma antes de responder, sin subir revisión; vista previa de importación sigue válida; si falla auditoría no hay descarga exitosa.
+- [x] 4.3 Limitar por identidad después de autorizar; verificar 429/503, Retry-After, 404 ajeno y login sin sesión.
 
 ## 5. Pantalla y móvil
 
-- [ ] 5.1 Crear `GET /groups/:groupId/ledger/export` con las dos descargas y la explicación, reemplazar los enlaces sueltos del grupo y enlazarla desde Administrar grupo; verificar con integración de vistas y con el nombre de archivo `cuentas-claras-<slug>-<fecha>`
-- [ ] 5.2 Verificar con E2E en 390 px y escritorio (claro y oscuro): controles de al menos 44 px, sin desborde horizontal, descarga iniciada; probar a mano la descarga en un teléfono real y registrar modelo y navegador
+- [x] 5.1 Crear pantalla de grupo y enlaces desde movimientos/Administrar grupo; nombres con slug/fecha y explicación JSON/CSV.
+- [x] 5.2 E2E Chromium 390 px y 1280 px, claro/oscuro: controles ≥44 px, foco, sin desborde, descargas y contenido reales.
+- [ ] 5.3 Verificar descarga en teléfono físico y registrar modelo/navegador. Pendiente; emulación no acredita dispositivo real.
 
-## 5b. Mis datos de la cuenta
+## 5b. Mis datos de plataforma
 
-- [ ] 5b.1 Implementar `GET /perfil/mis-datos.json` (sesión, `Cache-Control: private, no-store`, límite de uso, `account_exported`) y el enlace en «Mi perfil» con los de cada grupo; verificar con pruebas de integración el contenido, la ausencia de datos de otras personas, el pedido de iniciar sesión sin sesión y que funciona con una versión de términos sin aceptar (si `politica-y-aceptacion` ya existe)
-- [ ] 5b.2 Documentar el formato de «mis datos» en `docs/HOMESUITE_CUENTAS_CLARAS_EXPORTACION.md` y verificar con la prueba de esquema de la tarea 1.2
-- [ ] 5b.3 Verificar en 390 px y escritorio que la descarga y los enlaces de «Mi perfil» cumplen 44 px y no desbordan
+- [x] 5b.1 Implementar descarga privada de cuenta propia, auditoría y límite; sin contenido de grupos/cuentas ajenas/TasKing. Documentar cobertura por producto y exportación de tableros desde Tareas.
+- [x] 5b.2 Añadir sección al perfil y pantalla readonly /perfil/exportaciones alcanzable desde /aceptar. Exenciones GET precisas sin eximir perfil editable.
+- [x] 5b.3 Verificar schema, invitaciones/aceptaciones propias, metadata segura, acceso con términos pendientes y no-store en 200/303/429/503/500.
+- [x] 5b.4 Verificar descarga propia/enlaces y ausencia de overflow en E2E 390 px/escritorio claro/oscuro.
 
-## 6. Textos legales (texto legal que revisa Pablo)
+## 6. Textos legales revisables
 
-- [ ] 6.1 Redactar para `apps/site/public/terminos.html` el reemplazo de «La exportación completa y eliminación autónoma de grupos aún no se ofrecen desde la interfaz» (la exportación sí existe; la eliminación se describe aparte cuando exista) y actualizar «Última actualización». **Texto legal que revisa Pablo**: no publicar sin su lectura
-- [ ] 6.2 Redactar para `apps/site/public/privacidad.html` qué incluye la exportación del grupo y la de los datos de la cuenta (sin emails de otras personas; es la respuesta gratuita a una consulta de acceso), que la puede pedir cualquier integrante, que no sustituye las copias de seguridad y que estas se eliminan a los noventa días; ajustar la frase «La eliminación autónoma de un grupo o cuenta todavía no está disponible» solo en lo que corresponda a este cambio. **Texto legal que revisa Pablo**
-- [ ] 6.3 Agregar una prueba del sitio que falle si `terminos.html` conserva la frase «aún no se ofrecen» sobre la exportación; verificar con `npm run test:homesuite-site`
+- [x] 6.1 Preparar términos/privacidad del 22/11/2026 con export grupo/cuenta y comentarios, cobertura por rol/producto, contenido aportado intacto y retención 90 días conservada; sincronizar constantes legal.js.
+- [x] 6.2 Tests del sitio evitan reintroducir exportación no disponible y verifican alcance de campos de email/contexto aportado.
+- [ ] 6.3 Lectura y aprobación humana de Pablo; publicación solo por orden explícita y protocolo correspondiente. No se declara cumplida por preparar textos.
 
 ## 7. Documentación y cierre
 
-- [ ] 7.1 Actualizar `docs/HOMESUITE_DATA_LIFECYCLE.md` (punto 1 cumplido, con evidencia), `docs/productos/CUENTAS-CLARAS.md`, el glosario si aparece un concepto nuevo, STATUS y backlog; verificar con la prueba del glosario
-- [ ] 7.2 Medir tamaño y tiempo de la exportación del caso real (~2.500 filas) contra staging y registrar el resultado y el límite resultante en el documento de formato
-- [ ] 7.3 Validar con `openspec validate exportacion-completa-del-grupo --strict`, correr `test:homesuite-app`, `test:homesuite-app:integration` y el E2E afectado, y abrir el PR sin mergear
+- [x] 7.1 Actualizar ficha, ciclo de vida y backlog sin confundir export con eliminación/backup; registrar solo verificaciones en STATUS.
+- [ ] 7.2 Medir tamaño/tiempo en D1 remota con ~2500 movimientos y decidir límite/streaming con evidencia. No se ha ejecutado ni se declara garantía remota.
+- [ ] 7.3 Completar integración de rama apilada sobre comentarios; validar OpenSpec, suites app unitarias/D1, sitio y E2E afectados de la combinación final; revisar diff y preparar PR sin merge. Verificaciones parciales en STATUS; no archivar mientras queden criterios remotos/físicos pendientes.

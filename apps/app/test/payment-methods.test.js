@@ -71,11 +71,12 @@ describe("forma de pago en el detalle, el historial y la exportación", () => {
     expect(revisionSummary(row({ paymentMethod: null }), row({}))).toBe("Sin cambios de contenido");
     expect(revisionSummary(row({ paymentMethod: "cash" }), row({}))).toBe("Cambió: forma de pago");
   });
-  it("el CSV agrega «forma_pago» al final con el nombre, vacío si no se indicó", () => {
+  it("el CSV conserva «forma_pago» con el nombre, vacío si no se indicó", () => {
     const csv = ledgerCsv({ entries: [entry({ paymentMethod: "transfer" }), entry({ id: "e2" })] });
     const [header, first, second] = csv.replace("﻿", "").trim().split("\r\n");
-    expect(header.replaceAll('"', "").split(",").at(-1)).toBe("forma_pago");
-    expect(first.endsWith('"Transferencia"')).toBe(true);
-    expect(second.endsWith('""')).toBe(true);
+    const index = header.replaceAll('"', "").split(",").indexOf("forma_pago");
+    expect(index).toBe(15);
+    expect(first.split(",")[index]).toBe('"Transferencia"');
+    expect(second.split(",")[index]).toBe('""');
   });
 });
