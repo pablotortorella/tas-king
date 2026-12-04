@@ -76,11 +76,11 @@ Cada tarea redacta el texto propuesto en un commit aparte del código; ninguno s
 
 - [x] 6.1 Escribir `docs/HOMESUITE_ENCARGADOS.md`: proveedor, papel, país, datos tratados, versión del DPA, fecha de aceptación, enlace a su lista de subencargados y la base de la transmisión (Decreto 1074, art. 2.2.2.25.5.2), con la lista de lo no verificado (aplicabilidad a planes gratuitos, ubicación de D1 y R2, versión vigente de la lista de países de la SIC)
   - Hecho: `docs/HOMESUITE_ENCARGADOS.md`, con la lista de lo no verificado. Las fechas de aceptación de los DPA quedan como **PENDIENTE** (6.2).
-- [ ] 6.2 Pablo revisa y acepta los DPA de Cloudflare (v6.4) y GitHub (octubre de 2025) desde sus cuentas, anota fecha y versión en el documento y, si el proveedor lo permite, guarda una copia; consultar a cada proveedor si el DPA aplica al plan gratuito
+- [x] 6.2 Pablo revisa y acepta los DPA de Cloudflare (v6.4) y GitHub (octubre de 2025) desde sus cuentas, anota fecha y versión en el documento y, si el proveedor lo permite, guarda una copia; consultar a cada proveedor si el DPA aplica al plan gratuito
   - 2026-12-04, Pablo leyó los dos DPA y guardó copia de cada uno.
     - **Cloudflare:** no se firma ni se acepta con un botón; el contrato de autoservicio (Self-Serve Subscription Agreement, sección 6.1) lo incorpora por referencia, pero sólo para datos de personas de la Unión Europea, del Reino Unido o cubiertos por la ley de California.
     - **GitHub:** el DPA forma parte del GitHub Customer Agreement, que según GitHub cubre Enterprise Cloud, Enterprise, Team y Copilot comprados directamente; una cuenta personal gratuita se rige por los Términos de servicio y la declaración de privacidad, sin DPA.
-    - Sin marcar: queda la decisión de Pablo sobre el respaldo en GitHub sin DPA (ver `docs/HOMESUITE_ENCARGADOS.md`).
+    - Decidido por Pablo el 2026-12-04: el respaldo sigue en GitHub hasta pasar las 20 personas usuarias (riesgo aceptado); después se mueve a Cloudflare. Ver `docs/HOMESUITE_ENCARGADOS.md` y el backlog.
 - [x] 6.3 Evaluar con una persona abogada si hace falta agregar las cláusulas modelo de la RIPD o una declaración propia que obligue a los encargados a aplicar la política del responsable; registrar la conclusión
   - Decidido por Pablo el 2026-12-04: **no por ahora**. Queda como riesgo aceptado, con la constancia de los DPA y la lectura por analogía del Decreto 1074 (art. 2.2.2.25.5.2). Coincide con su decisión de no pedir lectura de una persona abogada para los textos.
 
