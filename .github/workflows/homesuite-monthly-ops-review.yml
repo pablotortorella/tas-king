@@ -1,10 +1,10 @@
-name: HomeSuite weekly ops review
+name: HomeSuite monthly ops review
 
-# Cita semanal (no es una alerta): abre un issue con la lista de comprobación de docs/HOMESUITE_VIGILANCIA.md.
+# Cita mensual (no es una alerta; antes semanal, cambiada por Pablo el 2026-12-04): abre un issue con la lista de comprobación de docs/HOMESUITE_VIGILANCIA.md.
 # slow_book_open y los 5xx se revisan acá y no generan avisos individuales. Solo usa GITHUB_TOKEN.
 on:
   schedule:
-    - cron: '0 12 * * 1'
+    - cron: '0 12 1 * *'
   workflow_dispatch:
 
 permissions:
@@ -25,5 +25,5 @@ jobs:
         with:
           sparse-checkout: scripts/alertas-operativas.mjs
           sparse-checkout-cone-mode: false
-      - name: Open the weekly review issue
-        run: node scripts/alertas-operativas.mjs revision-semanal
+      - name: Open the monthly review issue
+        run: node scripts/alertas-operativas.mjs revision-mensual

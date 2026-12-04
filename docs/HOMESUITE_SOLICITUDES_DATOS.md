@@ -138,9 +138,15 @@ Usa `scripts/festivos-colombia.json` (festivos 2026 a 2028, calculados con la re
 
 **Lo no verificado:** los festivos **no se compararon con el calendario oficial**; el archivo lo dice (`verificado: false`) y el script avisa en cada corrida. Pablo debe revisarlos una vez por año (por ejemplo con el calendario del Ministerio del Trabajo) y, cuando lo haga, poner `verificado: true`, la fuente y la fecha. Las lecturas conservadoras de la sección «Cómo cuenta la calculadora» tampoco las confirmó una persona abogada.
 
-## Revisión semanal
+## Seguimiento de plazos
 
-Cada semana, dentro de la [revisión semanal de operación](HOMESUITE_VIGILANCIA.md#revisión-semanal) (punto 8 del issue de los lunes, desde el 2026-11-21), se corre la calculadora y se atiende lo que figure como **por vencer** (5 días hábiles o menos) o **vencida**. El issue solo lo recuerda: la planilla es privada y el comando se corre a mano.
+Los plazos son cortos (10 o 15 días hábiles), así que las solicitudes se siguen desde que llegan y no esperan a ninguna cita:
+
+1. Al llegar el correo, anotar la solicitud en la planilla privada ese mismo día.
+2. Mientras haya alguna abierta, correr la calculadora una vez por semana y atender lo que figure como **por vencer** (5 días hábiles o menos) o **vencida**.
+3. La [revisión mensual de operación](HOMESUITE_VIGILANCIA.md#revisión-mensual) (punto 8 del issue del día 1) solo confirma que ninguna solicitud quedó sin anotar. El issue lo recuerda; la planilla es privada y el comando se corre a mano.
+
+Hasta el 2026-12-04 la calculadora se corría dentro de la revisión semanal de operación. Pablo pasó esa revisión a mensual y eligió este seguimiento para no arriesgar los plazos.
 
 ## Registro de aprobación
 

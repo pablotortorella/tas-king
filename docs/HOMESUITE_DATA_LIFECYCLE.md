@@ -60,7 +60,7 @@ No abrir producción a usuarios ni registrar finanzas reales hasta comprobar:
 - exportación y eliminación administrada del producto;
 - rotación de credenciales que hayan quedado expuestas durante la preparación;
 - recursos, OAuth, secretos, dominio y D1 exclusivos de producción;
-- monitoreo, alertas y revisión de logs sin datos sensibles (avisos mínimos en GitHub y Cloudflare, revisión semanal y límites en [vigilancia](HOMESUITE_VIGILANCIA.md); implementado en una rama, sin integrar, sin aceptar y con las notificaciones de Cloudflare sin configurar);
+- monitoreo, alertas y revisión de logs sin datos sensibles (avisos mínimos en GitHub y Cloudflare, revisión mensual y límites en [vigilancia](HOMESUITE_VIGILANCIA.md); implementado en una rama, sin integrar, sin aceptar y con las notificaciones de Cloudflare sin configurar);
 - recorrido manual con dos cuentas reales y pruebas de autorización completas.
 
 La aprobación para staging no implica aprobación para producción.

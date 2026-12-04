@@ -3,7 +3,7 @@
 // .github/workflows/ con `GITHUB_TOKEN` y la CLI `gh`; no usa ningún otro secreto. El aviso es un issue de GitHub deduplicado
 // por título. El repositorio es PÚBLICO: ningún texto de este archivo incluye registros, emails ni nombres de grupos.
 //
-// Uso: node scripts/alertas-operativas.mjs <respaldo-fallido|salud|antiguedad|revision-semanal>
+// Uso: node scripts/alertas-operativas.mjs <respaldo-fallido|salud|antiguedad|revision-mensual>
 // Entorno: GH_TOKEN, GH_REPO (o GITHUB_REPOSITORY), GITHUB_SERVER_URL, GITHUB_RUN_ID y, solo para ensayar, SIMULATE.
 // La lógica pura y la CLI inyectable (gh, sonda, reloj) las prueba apps/app/test/alertas-operativas.test.js.
 import { execFileSync } from "node:child_process";
@@ -22,7 +22,9 @@ export const ESPERA_ENTRE_INTENTOS_MS = 15_000;
 // Con la caída sostenida el chequeo corre cada 30 minutos: sin este límite el issue recibiría 48 comentarios por día.
 export const MINUTOS_ENTRE_COMENTARIOS_SALUD = 120;
 export const PREFIJO_SIMULACRO = "[Simulacro] ";
-export const PREFIJO_REVISION = "Revisión semanal de operación";
+export const PREFIJO_REVISION = "Revisión mensual de operación";
+// Las revisiones semanales (hasta el 2026-12-04) que sigan abiertas se mencionan en la primera mensual.
+export const PREFIJO_REVISION_SEMANAL = "Revisión semanal de operación";
 
 export const TITULOS = {
   respaldo: "Alerta: el respaldo diario de producción falló",
@@ -32,16 +34,17 @@ export const TITULOS = {
 
 const DOCUMENTO = "docs/HOMESUITE_VIGILANCIA.md";
 
-/** Lista de comprobación de la cita semanal. La fuente humana es docs/HOMESUITE_VIGILANCIA.md; una prueba exige que coincidan. */
-export const COMPROBACIONES_SEMANALES = [
-  "Workers Logs: contá los eventos `slow_book_open` (señal de producto: cuándo pasar a SQL) y revisá `unhandled_error`, `rate_limited` y `csrf_rejected`.",
-  "Panel de Workers: errores y respuestas 5xx de la semana.",
+/** Lista de comprobación de la cita mensual (decisión de Pablo del 2026-12-04; antes era semanal). La fuente humana es
+ * docs/HOMESUITE_VIGILANCIA.md; una prueba exige que coincidan. */
+export const COMPROBACIONES_MENSUALES = [
+  "Workers Logs (guardan pocos días): contá los eventos `slow_book_open` (señal de producto: cuándo pasar a SQL) y revisá `unhandled_error`, `rate_limited` y `csrf_rejected`.",
+  "Panel de Workers: errores y respuestas 5xx del mes.",
   "`maintenance_completed` aparece todos los días (no hay alerta por su ausencia).",
-  "Los últimos 7 respaldos están en verde; mirá el tamaño del respaldo y de la base D1.",
-  "Correos de incidentes y mantenimientos de Cloudflare de la semana.",
+  "Los respaldos del mes están en verde; mirá el tamaño del respaldo y de la base D1.",
+  "Correos de incidentes de Cloudflare del mes.",
   "Los workflows de vigilancia siguen activos (ninguno figura como desactivado por inactividad).",
   "Issues `alerta-operativa` abiertos: atendelos o cerralos.",
-  "Solicitudes de datos personales: corré `node scripts/solicitudes-plazos.mjs` con la planilla privada y atendé las que figuren por vencer (5 días hábiles o menos) o vencidas.",
+  "Solicitudes de datos personales: confirmá que cada una que llegó por correo está en la planilla privada. Mientras haya alguna abierta, corré `node scripts/solicitudes-plazos.mjs` cada semana.",
 ];
 
 // ---------------------------------------------------------------- gh
@@ -165,26 +168,21 @@ export function cuerpoAntiguedad({ urlCorrida, repo, ahora, ultimo, simulacro, u
   ].join("\n");
 }
 
-/** Semana ISO 8601, p. ej. «2026-S45». */
-export function semanaIso(fecha) {
-  const dia = new Date(Date.UTC(fecha.getUTCFullYear(), fecha.getUTCMonth(), fecha.getUTCDate()));
-  const diaSemana = dia.getUTCDay() || 7;
-  dia.setUTCDate(dia.getUTCDate() + 4 - diaSemana);
-  const inicioDeAnio = Date.UTC(dia.getUTCFullYear(), 0, 1);
-  const semana = Math.ceil(((dia.getTime() - inicioDeAnio) / 86_400_000 + 1) / 7);
-  return `${dia.getUTCFullYear()}-S${String(semana).padStart(2, "0")}`;
+/** Mes en UTC, p. ej. «2026-12». */
+export function mesUtc(fecha) {
+  return `${fecha.getUTCFullYear()}-${String(fecha.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
 export function tituloRevision(fecha) {
-  return `${PREFIJO_REVISION} ${semanaIso(fecha)}`;
+  return `${PREFIJO_REVISION} ${mesUtc(fecha)}`;
 }
 
 export function cuerpoRevision({ repo, ahora, anteriores }) {
   return [
-    `Guía y consultas exactas: https://github.com/${repo}/blob/main/${DOCUMENTO}#revisión-semanal`,
+    `Guía y consultas exactas: https://github.com/${repo}/blob/main/${DOCUMENTO}#revisión-mensual`,
     `Fecha: ${fechaUtc(ahora)}`,
     "",
-    ...COMPROBACIONES_SEMANALES.map((linea) => `- [ ] ${linea}`),
+    ...COMPROBACIONES_MENSUALES.map((linea) => `- [ ] ${linea}`),
     "",
     ...(anteriores.length ? ["Sigue abierta una revisión anterior:", ...anteriores.map((issue) => `- #${issue.number}`), ""] : []),
     "Es una cita, no una alerta. Cerrá este issue cuando termines.",
@@ -312,16 +310,16 @@ export async function ejecutar(comando, { entorno = process.env, gh = ejecutarGh
     return { comando, ...avisar({ ...datos, titulo: tituloDe(TITULOS.antiguedad, simulacro), cuerpo, comentario: `Sigue sin haber un respaldo reciente.\n\n${cuerpo}` }) };
   }
 
-  if (comando === "revision-semanal") {
+  if (comando === "revision-mensual") {
     const titulo = tituloRevision(ahora);
-    const abiertos = issuesAbiertos(gh).filter((issue) => issue.title.startsWith(PREFIJO_REVISION));
+    const abiertos = issuesAbiertos(gh).filter((issue) => [PREFIJO_REVISION, PREFIJO_REVISION_SEMANAL].some((prefijo) => issue.title.startsWith(prefijo)));
     if (abiertos.some((issue) => issue.title === titulo)) return { comando, accion: "omitido" };
     const cuerpo = cuerpoRevision({ repo, ahora, anteriores: abiertos });
     crearIssue(gh, { titulo, cuerpo, conEtiqueta: false });
     return { comando, accion: "creado" };
   }
 
-  throw new Error(`Comando desconocido: ${comando || "(ninguno)"}. Usar respaldo-fallido, salud, antiguedad o revision-semanal.`);
+  throw new Error(`Comando desconocido: ${comando || "(ninguno)"}. Usar respaldo-fallido, salud, antiguedad o revision-mensual.`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

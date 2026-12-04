@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
-import { COMPROBACIONES_SEMANALES, TITULOS } from "../../../scripts/alertas-operativas.mjs";
+import { COMPROBACIONES_MENSUALES, TITULOS } from "../../../scripts/alertas-operativas.mjs";
 
 // Change alertas-minimas-homesuite, D6: los workflows de vigilancia usan solo GITHUB_TOKEN y permisos mínimos por trabajo.
 const root = path.resolve(import.meta.dirname, "../../..");
@@ -11,7 +11,7 @@ const leer = (relativa) => fs.readFileSync(path.join(root, relativa), "utf8");
 const WORKFLOWS_DE_VIGILANCIA = [
   ".github/workflows/homesuite-production-health.yml",
   ".github/workflows/homesuite-backup-freshness.yml",
-  ".github/workflows/homesuite-weekly-ops-review.yml",
+  ".github/workflows/homesuite-monthly-ops-review.yml",
 ];
 const PERMISOS_PERMITIDOS = { issues: ["read", "write"], actions: ["read"], contents: ["read"] };
 
@@ -75,7 +75,7 @@ describe("workflows de vigilancia: mínimo privilegio", () => {
     const cron = (archivo) => parse(leer(archivo)).on.schedule[0].cron;
     expect(cron(".github/workflows/homesuite-production-health.yml")).toBe("*/30 * * * *");
     expect(cron(".github/workflows/homesuite-backup-freshness.yml")).toBe("0 20 * * *");
-    expect(cron(".github/workflows/homesuite-weekly-ops-review.yml")).toBe("0 12 * * 1");
+    expect(cron(".github/workflows/homesuite-monthly-ops-review.yml")).toBe("0 12 1 * *");
   });
 
   it("cada workflow de vigilancia puede ensayarse a mano", () => {
@@ -114,9 +114,9 @@ describe("la prueba falla con workflows que violan las reglas", () => {
 describe("el documento de vigilancia y los avisos coinciden", () => {
   const documento = () => leer("docs/HOMESUITE_VIGILANCIA.md");
 
-  it("la lista semanal del issue es la del documento", () => {
+  it("la lista mensual del issue es la del documento", () => {
     const texto = documento();
-    for (const linea of COMPROBACIONES_SEMANALES) expect(texto, linea).toContain(linea);
+    for (const linea of COMPROBACIONES_MENSUALES) expect(texto, linea).toContain(linea);
   });
 
   it("los títulos de los avisos figuran en el documento y declara qué no se vigila", () => {
@@ -128,7 +128,7 @@ describe("el documento de vigilancia y los avisos coinciden", () => {
 
   it("las guías enlazadas desde los issues existen como títulos del documento", () => {
     const texto = documento();
-    for (const titulo of ["Respaldo fallido", "/healthz no responde", "Respaldo desactualizado", "Revisión semanal"]) {
+    for (const titulo of ["Respaldo fallido", "/healthz no responde", "Respaldo desactualizado", "Revisión mensual"]) {
       expect(texto, titulo).toMatch(new RegExp(`^#{2,3} ${titulo}$`, "mu"));
     }
   });
