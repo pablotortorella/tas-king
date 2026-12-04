@@ -8,3 +8,6 @@ playwright-report/
 backups/
 solicitudes*.csv
 planilla-solicitudes*
+
+# Copias privadas de contratos de proveedores (DPA de Cloudflare y GitHub). Se guardan acá, fuera del repositorio público.
+docs/legal/
