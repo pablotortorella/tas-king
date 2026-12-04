@@ -44,7 +44,7 @@ Los enlaces y las versiones salen de la investigación del 2026-11-02 (resúmene
 - [x] Leer y aceptar el DPA de GitHub desde la cuenta de GitHub; anotar fecha y versión y guardar una copia. Leído y guardado el 2026-12-04; no aplica a la cuenta personal gratuita.
 - [x] Preguntar a cada proveedor si su DPA aplica al plan gratuito (ver «No verificado»). Resuelto leyendo los textos el 2026-12-04 (arriba), sin consultar a los proveedores.
 - [x] Decidir con una persona abogada si hace falta agregar las cláusulas modelo de la RIPD o una declaración propia que obligue a los encargados a aplicar la política del responsable (tarea 6.3); anotar la conclusión acá. Decidido el 2026-12-04: no por ahora, riesgo aceptado.
-- [ ] Revisar en Google Cloud el estado de la pantalla de consentimiento (en pruebas o publicada), que incide en el texto del aviso de acceso (pregunta abierta 9 del design).
+- [x] Revisar en Google Cloud el estado de la pantalla de consentimiento (en pruebas o publicada), que incide en el texto del aviso de acceso (pregunta abierta 9 del design). Hecho el 2026-12-04: estaba en prueba; Pablo la publicó (en producción, usuarios externos); marca en verificación.
 
 ## Respaldo en GitHub
 

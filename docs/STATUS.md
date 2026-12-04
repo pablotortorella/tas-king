@@ -45,6 +45,14 @@ de versión, migraciones aplicadas, smoke y quién verificó qué. Una verificac
 posterior (por ejemplo, una prueba en un dispositivo real) se agrega como entrada
 propia, con su fecha.
 
+### 2026-12-04 — producción: acceso con Google publicado
+
+Cambio de configuración en Google Cloud (proyecto `homesuite-511822`, Google Auth Platform), hecho por Pablo; no hay versión de
+Cloudflare. El estado de publicación estaba en **«Prueba»**: sólo podían entrar los 2 usuarios de prueba cargados. Pablo completó
+la información de la marca y la publicó: queda **«En producción», con usuarios externos**, así que puede entrar cualquier cuenta de
+Google. El acceso a datos no requiere verificación (permisos no sensibles); la **marca quedó en verificación** y no se muestra a
+quienes entran hasta que Google la apruebe. Visto por Pablo en el panel (capturas en la sesión).
+
 ### 2026-12-04 — verificación: aceptación de los textos legales en un teléfono real
 
 Sin publicación. Pablo informó que, en producción, entró con Google desde un **Motorola Edge 50 con Firefox**, vio el aviso y la
