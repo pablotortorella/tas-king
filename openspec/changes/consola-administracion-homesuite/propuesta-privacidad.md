@@ -1,7 +1,8 @@
 # Propuesta de texto: Política de privacidad (tarea 9.1)
 
-**Texto legal que revisa Pablo.** Nada de esto está aplicado en `apps/site/public/privacidad.html`. Cuando Pablo lo apruebe, se aplica,
-se cambian «Última actualización» y «entra en vigor», y se sube la versión en `apps/app/src/legal.js`.
+**Aprobada por Pablo el 2026-12-04, sin cambios, y aplicada en `apps/site/public/privacidad.html`.** Falta fijar la fecha de
+«Última actualización» y «entra en vigor» y la versión de `apps/app/src/legal.js` al juntarla con la versión de Codex (PR #179).
+Cuándo rige: al publicarse (opción 1, decisión de Pablo).
 
 **Coordinación con Codex:** la rama `codex/exportacion-completa` ya trae una versión nueva de la política (22 de noviembre de 2026, sin
 publicar), con la exportación y los comentarios. Las dos versiones tienen que salir como **una sola versión nueva**, para que cada persona

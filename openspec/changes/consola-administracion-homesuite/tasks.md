@@ -77,6 +77,8 @@
   - que el ranking de Tareas lo ve solo el dueño.
 
   Entregarla a Pablo como diff y esperar su aprobación antes de cambiar «Última actualización», «entra en vigor» y la versión en `legal.js`. Ajustar las pruebas del sitio y de `legal.test.js` que citen las frases o la versión.
+  - **Aprobado por Pablo el 2026-12-04**, las cuatro secciones de `propuesta-privacidad.md`, sin cambios (en la página «Mesa de cierre»). Texto aplicado en `privacidad.html`; las pruebas del sitio pasan sin ajustes.
+  - Sin marcar: Pablo decidió (2026-12-04) que esta versión salga **junto con la de Codex** (PR #179, exportación y comentarios) como una sola versión nueva. La fecha de «Última actualización» y «entra en vigor» y la versión de `legal.js` se fijan al juntarlas, y Pablo todavía tiene que aprobar el texto que agrega #179.
 - [x] 9.2 Agregar al glosario (`docs/homesuite/GLOSARIO.md`) «dueño de la suite», «rol de herramienta», «entró», «hizo algo», «período cerrado» y «consola», y correr `apps/app/test/glossary.test.js`.
 - [x] 9.3 Actualizar:
   - `docs/productos/PLATAFORMA.md`: consola, roles y medición;

@@ -151,6 +151,7 @@ Las acciones nuevas en `platform_audit_events` son:
 
   Con la puerta encendida, la versión rige al publicarse, y cada persona pasa por `/aceptar` al volver. Como la medición no corre en rutas exentas, no se mide a nadie antes de que acepte.
 - **Alternativa:** anunciarla con la franja de 15 días (`upcoming`). Se descartó por defecto porque la consola sirve recién con datos, pero Pablo puede elegirla al revisar el texto.
+- **Decidido por Pablo (2026-12-04):** rige al publicarse, sin franja. Además, sale como una sola versión junto con la de la exportación de Codex (PR #179), para que cada persona acepte una vez.
 
 ## Risks / Trade-offs
 
