@@ -30,7 +30,12 @@ El sistema de medición SHALL calcular las fechas límite contando días hábile
 #### Scenario: Solicitud por vencer
 
 - **WHEN** a una solicitud abierta le quedan 3 días hábiles
-- **THEN** la revisión semanal la lista como por vencer
+- **THEN** la calculadora la lista como por vencer
+
+#### Scenario: Seguimiento desde que llega
+
+- **WHEN** llega una solicitud de datos personales por correo
+- **THEN** la persona operadora la anota en la planilla privada al recibirla y corre la calculadora cada semana mientras haya alguna abierta, sin esperar a la revisión mensual de operación
 
 ### Requirement: La respuesta de supresión dice qué se suprimió y qué persiste
 

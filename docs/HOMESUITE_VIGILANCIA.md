@@ -19,7 +19,7 @@ completar el [checklist de puesta en marcha](#checklist-de-puesta-en-marcha).
 | Falla del respaldo diario | Job `notify-failure` de `homesuite-production-backup.yml`: abre o comenta un issue | Pablo, por la asignación del issue (correo y aplicación de GitHub) | Cada corrida del respaldo (diaria) | [Respaldo fallido](#respaldo-fallido) |
 | La aplicación no responde | `homesuite-production-health.yml`: `/healthz`, 3 intentos separados por 15 s, `--max-time 10`; abre o comenta un issue y lo cierra al recuperarse | Pablo, por la asignación del issue | Programado cada 30 minutos; en la práctica, 3 a 5 veces por día (ver [horas reales](#registro-de-horas-de-salida-y-ajustes)) | [/healthz no responde](#healthz-no-responde) |
 | No hay un respaldo reciente | `homesuite-backup-freshness.yml`: última corrida exitosa del respaldo con menos de 26 horas | Pablo, por la asignación del issue | Diario, 20:00 UTC | [Respaldo desactualizado](#respaldo-desactualizado) |
-| `slow_book_open`, 5xx, `unhandled_error`, `maintenance_completed`, respaldos, incidentes, workflows activos, plazos de solicitudes de datos | `homesuite-weekly-ops-review.yml`: abre un issue con la lista | Pablo, por la asignación del issue | Lunes 12:00 UTC | [Revisión semanal](#revisión-semanal) |
+| `slow_book_open`, 5xx, `unhandled_error`, `maintenance_completed`, respaldos, incidentes, workflows activos, plazos de solicitudes de datos | `homesuite-monthly-ops-review.yml`: abre un issue con la lista | Pablo, por la asignación del issue | Día 1 de cada mes, 12:00 UTC | [Revisión mensual](#revisión-mensual) |
 | Incidentes y mantenimientos de Cloudflare, ataque DDoS HTTP, certificado Universal SSL | Notificaciones del panel de Cloudflare | Pablo, por correo | Cuando ocurren | [Cloudflare](#notificaciones-de-cloudflare) (pendiente de configurar) |
 
 Los cuatro workflows usan solo `GITHUB_TOKEN`, con permisos declarados por trabajo
@@ -73,30 +73,31 @@ aviso (el job se omite): lo detecta el control de antigüedad.
 3. Disparalo a mano si hace falta. Este aviso **no se cierra solo**: cerralo cuando haya un
    respaldo reciente.
 
-### Revisión semanal
+### Revisión mensual
 
-Es una cita, no una alerta. Los lunes a las 12:00 UTC se abre el issue
-`Revisión semanal de operación AAAA-Sww` con esta lista (la misma que genera el script):
+Es una cita, no una alerta. El día 1 de cada mes a las 12:00 UTC se abre el issue
+`Revisión mensual de operación AAAA-MM` con esta lista (la misma que genera el script):
 
-1. Workers Logs: contá los eventos `slow_book_open` (señal de producto: cuándo pasar a SQL) y revisá `unhandled_error`, `rate_limited` y `csrf_rejected`.
-2. Panel de Workers: errores y respuestas 5xx de la semana.
+1. Workers Logs (guardan pocos días): contá los eventos `slow_book_open` (señal de producto: cuándo pasar a SQL) y revisá `unhandled_error`, `rate_limited` y `csrf_rejected`.
+2. Panel de Workers: errores y respuestas 5xx del mes.
 3. `maintenance_completed` aparece todos los días (no hay alerta por su ausencia).
-4. Los últimos 7 respaldos están en verde; mirá el tamaño del respaldo y de la base D1.
-5. Correos de incidentes y mantenimientos de Cloudflare de la semana.
+4. Los respaldos del mes están en verde; mirá el tamaño del respaldo y de la base D1.
+5. Correos de incidentes de Cloudflare del mes.
 6. Los workflows de vigilancia siguen activos (ninguno figura como desactivado por inactividad).
 7. Issues `alerta-operativa` abiertos: atendelos o cerralos.
-8. Solicitudes de datos personales: corré `node scripts/solicitudes-plazos.mjs` con la planilla privada y atendé las que figuren por vencer (5 días hábiles o menos) o vencidas.
+8. Solicitudes de datos personales: confirmá que cada una que llegó por correo está en la planilla privada. Mientras haya alguna abierta, corré `node scripts/solicitudes-plazos.mjs` cada semana.
 
-El punto 8 viene de `politica-y-aceptacion` ([procedimiento](HOMESUITE_SOLICITUDES_DATOS.md#revisión-semanal));
-se sumó el 2026-11-21. La planilla es privada y no se sube al repositorio: el issue solo recuerda
-correr el comando, nunca muestra solicitudes.
+Hasta el 2026-12-04 la cita era semanal (los lunes). Pablo la pasó a mensual para no llenarse de
+avisos; lo único con plazo corto, las solicitudes de datos, se sigue desde que llegan (punto 8 y
+[procedimiento](HOMESUITE_SOLICITUDES_DATOS.md#seguimiento-de-plazos)). La planilla es privada y no
+se sube al repositorio: el issue solo recuerda el procedimiento, nunca muestra solicitudes.
 
 Si la revisión anterior sigue abierta, la nueva la menciona. **Punto que se agrega cuando exista**
 (hoy no figura en el issue, porque la herramienta todavía no existe):
 
 - Grupos eliminados hace más de 32 días que siguen sin purgar (change `eliminacion-de-grupos`).
 
-Al integrarse, se suma la línea a `COMPROBACIONES_SEMANALES` en
+Al integrarse, se suma la línea a `COMPROBACIONES_MENSUALES` en
 `scripts/alertas-operativas.mjs` y a esta lista.
 
 #### Consultas de Workers Logs
@@ -114,7 +115,7 @@ Los eventos se escriben con `console.log/warn/error("[homesuite-app]", JSON.stri
 
 **Sin verificar contra producción** (tarea 3.2b del change, pendiente de Pablo): en el panel de
 Cloudflare, Workers & Pages, `homesuite-app`, Observability, buscar el texto del evento entre
-comillas, por ejemplo `"event":"slow_book_open"`, con el rango de la semana, y contar los
+comillas, por ejemplo `"event":"slow_book_open"`, con el rango más largo que ofrezca, y contar los
 resultados. Como los eventos son texto JSON dentro del mensaje, la búsqueda de texto debería
 alcanzar; si el panel ofrece filtrar por campo, usar el campo del evento. Para mirar en vivo (no
 histórico) existe `npx wrangler tail homesuite-app --env production --format json --search '"event":"unhandled_error"'`
@@ -122,10 +123,10 @@ histórico) existe `npx wrangler tail homesuite-app --env production --format js
 acá la fecha y qué consulta funcionó.
 
 **Límite que Pablo debe conocer:** Workers Logs retiene pocos días (3 en el plan gratuito, 7 en el
-pago, según la documentación consultada el 2026-11-02; el plan de la cuenta no se verificó). Con 3
-días, una revisión semanal solo ve las últimas 72 horas de logs; los 5xx anteriores se ven únicamente
-como métrica del panel (retención no verificada). Si eso resulta corto, la revisión puede hacerse
-dos veces por semana o el plan puede cambiarse; es una decisión pendiente.
+pago, según la documentación consultada el 2026-11-02; el plan de la cuenta es el gratuito). Una
+revisión mensual solo ve los últimos 3 días de logs: el conteo de `slow_book_open` es una muestra,
+no el total del mes, y los 5xx anteriores se ven únicamente como métrica del panel (retención no
+verificada). Pablo lo aceptó al elegir la cita mensual el 2026-12-04.
 
 ## Notificaciones de Cloudflare
 
@@ -144,19 +145,19 @@ fecha y no afirmar nada que no se haya visto en el panel.
 **No verificado:** el plan de la cuenta (define la retención de Workers Logs y qué notificaciones
 existen); si Incident Alerts permite filtrar por esos componentes; si existe alguna notificación de
 errores de Workers, D1 o R2. **Este documento no afirma que exista una alerta de errores del Worker**
-mientras no se compruebe en el panel; hasta entonces esas señales quedan en la revisión semanal.
+mientras no se compruebe en el panel; hasta entonces esas señales quedan en la revisión mensual.
 
 ## Qué no se vigila
 
-- **Errores 5xx de personas usuarias:** no hay alerta; se ven en la revisión semanal (y los de la
+- **Errores 5xx de personas usuarias:** no hay alerta; se ven en la revisión mensual (y los de la
   aplicación completa, solo mientras los logs los retengan).
 - **Ausencia del cron de mantenimiento:** no hay aviso si `maintenance_completed` deja de aparecer;
-  se mira en la revisión semanal.
-- **`slow_book_open`:** es una señal de producto, no un incidente; se cuenta en la revisión semanal.
+  se mira en la revisión mensual.
+- **`slow_book_open`:** es una señal de producto, no un incidente; se cuenta en la revisión mensual.
 - **Caída de GitHub Actions:** si Actions no corre, los avisos no salen. Es un límite aceptado.
 - **Desactivación de workflows programados por inactividad:** GitHub puede desactivar los
   programados de un repositorio público tras 60 días sin actividad (no verificado en la práctica);
-  el síntoma es el silencio. Por eso la revisión semanal incluye comprobar que los workflows de
+  el síntoma es el silencio. Por eso la revisión mensual incluye comprobar que los workflows de
   vigilancia siguen activos.
 - **Retrasos y omisiones de los programados:** GitHub los retrasa o puede omitirlos bajo carga. Las
   corridas del respaldo salieron entre las 10:54 y las 14:00 UTC en lugar de las 05:17. Los umbrales
@@ -187,7 +188,7 @@ prefijo `[Simulacro]` en el título, así que no tocan ni cierran los avisos rea
 | `homesuite-production-backup.yml` | `simulate: true` | Falla el respaldo antes de usar secretos; abre el issue y un segundo disparo comenta sin duplicar |
 | `homesuite-production-health.yml` | `caida`, `tropiezo`, `recuperacion` | Tres intentos fallidos; un tropiezo aislado (sin issue); recuperación (comenta y cierra) |
 | `homesuite-backup-freshness.yml` | `desactualizado`, `al-dia` | Abre o comenta; no hace nada |
-| `homesuite-weekly-ops-review.yml` | sin entrada | Abre la revisión de la semana (real); no duplica la de la misma semana |
+| `homesuite-monthly-ops-review.yml` | sin entrada | Abre la revisión del mes (real); no duplica la del mismo mes |
 
 Después de cada ensayo, cerrar a mano los issues `[Simulacro]`. Un disparo sin `simulate` consulta
 producción y las corridas reales.
@@ -214,7 +215,7 @@ Lo marcado se verificó el 2026-11-21 contra GitHub; el resto queda **pendiente*
       una corrida de prueba) y confirmar que la corrida omitida no cuenta como respaldo.
 - [ ] Configurar las notificaciones de Cloudflare y completar la tabla de arriba.
 - [ ] Confirmar el plan de la cuenta y la retención real de Workers Logs; probar las consultas de
-      la revisión semanal en solo lectura.
+      la revisión mensual en solo lectura.
 - [ ] Confirmar RPO/RTO.
 - [ ] Durante dos semanas, anotar la hora real de salida de cada workflow y ajustar el intervalo
       del chequeo (30 minutos) y el umbral (26 horas) si hubo falsos avisos.

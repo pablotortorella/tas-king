@@ -61,19 +61,24 @@ El sistema SHALL verificar una vez por día que exista una corrida exitosa del r
 - **WHEN** la variable `HOMESUITE_PROD_BACKUPS_ENABLED` no vale `true` y por eso el job se omite durante más de 26 horas
 - **THEN** el control abre el issue aunque no haya habido ninguna corrida fallida
 
-### Requirement: Existe una cita semanal para las señales que no alertan
+### Requirement: Existe una cita mensual para las señales que no alertan
 
-El sistema SHALL abrir cada semana un issue de revisión asignado a la persona operadora, con la lista de comprobación de `docs/HOMESUITE_VIGILANCIA.md`: eventos `slow_book_open`, `unhandled_error` y respuestas 5xx, presencia diaria de `maintenance_completed`, respaldos de la semana, incidentes de Cloudflare y workflows de vigilancia activos. Los eventos `slow_book_open` y los 5xx SHALL revisarse en esa cita y SHALL NOT generar alertas individuales.
+El sistema SHALL abrir cada mes un issue de revisión asignado a la persona operadora, con la lista de comprobación de `docs/HOMESUITE_VIGILANCIA.md`: eventos `slow_book_open`, `unhandled_error` y respuestas 5xx, presencia diaria de `maintenance_completed`, respaldos del mes, incidentes de Cloudflare, workflows de vigilancia activos y seguimiento de las solicitudes de datos personales. Los eventos `slow_book_open` y los 5xx SHALL revisarse en esa cita y SHALL NOT generar alertas individuales.
 
-#### Scenario: Llega el lunes
+#### Scenario: Llega el primer día del mes
 
-- **WHEN** se cumple el horario semanal
-- **THEN** se abre un issue «Revisión semanal de operación» con las comprobaciones de la lista
+- **WHEN** se cumple el horario mensual
+- **THEN** se abre un issue «Revisión mensual de operación» con las comprobaciones de la lista
+
+#### Scenario: Ya existe la revisión del mes
+
+- **WHEN** el workflow corre otra vez en el mismo mes y el issue de ese mes sigue abierto
+- **THEN** no se abre un segundo issue
 
 #### Scenario: Un 5xx aislado
 
 - **WHEN** un usuario recibe un error 500 en producción
-- **THEN** no se abre ningún issue; el evento se revisa en la siguiente cita semanal
+- **THEN** no se abre ningún issue; el evento se revisa en la siguiente cita mensual
 
 ### Requirement: Las notificaciones de Cloudflare disponibles quedan configuradas y registradas
 
@@ -87,7 +92,7 @@ La persona operadora SHALL configurar en el panel de Cloudflare las notificacion
 #### Scenario: El panel no ofrece alertas de Workers
 
 - **WHEN** el plan no ofrece notificaciones de errores de Workers o D1
-- **THEN** el documento lo declara y deja esas señales en la revisión semanal
+- **THEN** el documento lo declara y deja esas señales en la revisión mensual
 
 ### Requirement: La vigilancia usa el mínimo privilegio y declara sus límites
 

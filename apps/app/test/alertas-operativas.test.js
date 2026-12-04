@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  COMPROBACIONES_SEMANALES, CUERPO_ESPERADO, ETIQUETA, OPERADOR, TITULOS, UMBRAL_HORAS,
-  cuerpoRespaldoFallido, ejecutar, estaDesactualizado, evaluarRespuestaSalud, revisarSalud, semanaIso, sondaSimulada, tituloRevision, ultimoRespaldoExitoso,
+  COMPROBACIONES_MENSUALES, CUERPO_ESPERADO, ETIQUETA, OPERADOR, TITULOS, UMBRAL_HORAS,
+  cuerpoRespaldoFallido, ejecutar, estaDesactualizado, evaluarRespuestaSalud, revisarSalud, mesUtc, sondaSimulada, tituloRevision, ultimoRespaldoExitoso,
 } from "../../../scripts/alertas-operativas.mjs";
 
 // Un `gh` falso con issues, etiquetas y corridas en memoria: registra cada llamada y responde como la CLI real.
@@ -223,28 +223,40 @@ describe("antigüedad del respaldo", () => {
   });
 });
 
-describe("revisión semanal", () => {
-  it("calcula la semana ISO", () => {
-    expect(semanaIso(new Date("2026-11-02T12:00:00Z"))).toBe("2026-S45");
-    expect(semanaIso(new Date("2026-01-01T12:00:00Z"))).toBe("2026-S01");
-    expect(semanaIso(new Date("2027-01-01T12:00:00Z"))).toBe("2026-S53");
-    expect(tituloRevision(new Date("2026-11-09T12:00:00Z"))).toBe("Revisión semanal de operación 2026-S46");
+describe("revisión mensual", () => {
+  it("calcula el mes en UTC", () => {
+    expect(mesUtc(new Date("2026-12-01T12:00:00Z"))).toBe("2026-12");
+    expect(mesUtc(new Date("2027-01-01T00:00:00Z"))).toBe("2027-01");
+    expect(mesUtc(new Date("2026-11-30T23:59:59Z"))).toBe("2026-11");
+    expect(tituloRevision(new Date("2027-01-01T12:00:00Z"))).toBe("Revisión mensual de operación 2027-01");
   });
 
   it("abre el issue con la lista de comprobación y menciona la revisión anterior abierta", async () => {
-    const { gh, estado } = ghFalso({ issues: [{ number: 40, title: "Revisión semanal de operación 2026-S45" }] });
-    const resumen = await ejecutar("revision-semanal", { entorno: ENTORNO, gh, ahora: new Date("2026-11-09T12:00:00Z") });
+    const { gh, estado } = ghFalso({ issues: [{ number: 40, title: "Revisión mensual de operación 2027-01" }] });
+    const resumen = await ejecutar("revision-mensual", { entorno: ENTORNO, gh, ahora: new Date("2027-02-01T12:00:00Z") });
     expect(resumen.accion).toBe("creado");
     const nuevo = estado.issues.at(-1);
-    expect(nuevo).toMatchObject({ title: "Revisión semanal de operación 2026-S46", asignado: OPERADOR });
-    for (const linea of COMPROBACIONES_SEMANALES) expect(nuevo.cuerpo).toContain(`- [ ] ${linea}`);
+    expect(nuevo).toMatchObject({ title: "Revisión mensual de operación 2027-02", asignado: OPERADOR });
+    for (const linea of COMPROBACIONES_MENSUALES) expect(nuevo.cuerpo).toContain(`- [ ] ${linea}`);
     expect(nuevo.cuerpo).toContain("#40");
+    expect(nuevo.cuerpo).toContain("#revisión-mensual");
   });
 
-  it("no duplica el de la misma semana", async () => {
-    const { gh, estado } = ghFalso({ issues: [{ number: 41, title: "Revisión semanal de operación 2026-S46" }] });
-    expect(await ejecutar("revision-semanal", { entorno: ENTORNO, gh, ahora: new Date("2026-11-09T12:00:00Z") })).toMatchObject({ accion: "omitido" });
+  it("menciona las revisiones semanales que quedaron abiertas", async () => {
+    const { gh, estado } = ghFalso({ issues: [{ number: 176, title: "Revisión semanal de operación 2026-S49" }] });
+    await ejecutar("revision-mensual", { entorno: ENTORNO, gh, ahora: new Date("2027-01-01T12:00:00Z") });
+    expect(estado.issues.at(-1).cuerpo).toContain("#176");
+  });
+
+  it("no duplica el del mismo mes", async () => {
+    const { gh, estado } = ghFalso({ issues: [{ number: 41, title: "Revisión mensual de operación 2027-01" }] });
+    expect(await ejecutar("revision-mensual", { entorno: ENTORNO, gh, ahora: new Date("2027-01-15T12:00:00Z") })).toMatchObject({ accion: "omitido" });
     expect(estado.issues).toHaveLength(1);
+  });
+
+  it("la lista no tiene puntos semanales salvo el seguimiento de solicitudes", () => {
+    const semanales = COMPROBACIONES_MENSUALES.filter((linea) => /semana/u.test(linea));
+    expect(semanales).toEqual([expect.stringMatching(/^Solicitudes de datos personales/u)]);
   });
 });
 

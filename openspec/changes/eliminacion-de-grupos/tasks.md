@@ -44,7 +44,7 @@
 
 - [ ] 7.1 La excepción a la inmutabilidad del historial (`DELETE` solo a los 30 días) ya figura **aprobada por Pablo el 2026-11-02** en `docs/homesuite/README.md` (registrada en este PR); al implementar, completar el estado con la evidencia de las pruebas de la tarea 1.2 y de la purga
 - [ ] 7.2 Completar `docs/HOMESUITE_DATA_LIFECYCLE.md` (la corrección «ofrece, no exige» ya está hecha; faltan las clases de datos, la ventana de 30 días, la lista de supresiones y los «Bloqueos de producción» con la evidencia), `docs/productos/CUENTAS-CLARAS.md`, el glosario (eliminar frente a archivar), STATUS y backlog; verificar con la prueba del glosario
-- [ ] 7.3 Agregar a la revisión semanal de `docs/HOMESUITE_VIGILANCIA.md` la comprobación de grupos eliminados hace más de 32 días sin purgar, si `alertas-minimas-homesuite` ya existe
+- [ ] 7.3 Agregar a la revisión mensual de `docs/HOMESUITE_VIGILANCIA.md` la comprobación de grupos eliminados hace más de 32 días sin purgar, si `alertas-minimas-homesuite` ya existe
 
 ## 7b. Solicitudes, copias locales y operación
 

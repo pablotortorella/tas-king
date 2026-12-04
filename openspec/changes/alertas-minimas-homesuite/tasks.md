@@ -20,14 +20,16 @@
   - Espera dos semanas de datos reales (registro en `docs/HOMESUITE_VIGILANCIA.md`).
   - Avance 2026-11-21: primera semana registrada (del 14 al 20), sin falsos avisos y umbral de 26 h sin cambios. Hallazgo: el chequeo de salud corrió 25 de 336 veces, con esperas de hasta 10 h entre chequeos; elegir otro mecanismo es una decisión de Pablo. La segunda semana termina el 2026-11-27.
 
-## 3. Revisión semanal
+## 3. Revisión mensual (semanal hasta el 2026-12-04)
 
 - [x] 3.1 Crear `homesuite-weekly-ops-review.yml` (lunes 12:00 UTC) que abre el issue con la lista de comprobación y menciona al anterior si sigue abierto; verificar con `workflow_dispatch`
   - Avance (sin marcar: falta `workflow_dispatch` en `main`): workflow implementado y probado con el `gh` simulado, incluida la mención de la revisión anterior abierta y la no duplicación de la misma semana.
   - Hecho (verificado el 2026-11-21) con una corrida programada en `main` en vez de `workflow_dispatch`, que prueba más: el lunes 2026-11-16 abrió #155 («Revisión semanal de operación 2026-S47»), asignado a Pablo y con la mención de la revisión anterior abierta (#141).
+  - Cambio 2026-12-04 (decisión de Pablo, D4): el workflow pasa a `homesuite-monthly-ops-review.yml`, día 1 de cada mes a las 12:00 UTC, con título «Revisión mensual de operación AAAA-MM». Pruebas del script y del workflow actualizadas; la primera corrida programada real será el 2027-01-01.
 - [ ] 3.2 Escribir la lista de comprobación (incluidos los puntos 8 y 9 de `design.md` cuando existan `politica-y-aceptacion` y `eliminacion-de-grupos`)
   - Avance: puntos 1 a 7 escritos en el script y en `docs/HOMESUITE_VIGILANCIA.md` (una prueba exige que coincidan). Los puntos 8 y 9 esperan a que existan `politica-y-aceptacion` y `eliminacion-de-grupos`; están listados en el documento como pendientes de agregar.
   - Avance 2026-11-21: punto 8 (plazos de solicitudes de datos) agregado al script y al documento. Sin marcar: el punto 9 espera a `eliminacion-de-grupos`, que no empezó.
+  - Cambio 2026-12-04: lista redactada «del mes»; el punto 8 pasa a confirmar que cada solicitud está anotada y a recordar la calculadora semanal mientras haya alguna abierta; el punto 5 ya no menciona los mantenimientos de Cloudflare (Pablo eligió no recibir esos avisos).
 - [ ] 3.2b Escribir las consultas exactas de Workers Logs para `slow_book_open`, `unhandled_error`, `rate_limited`, `csrf_rejected` y `maintenance_completed`, y verificarlas una vez contra producción en solo lectura
   - Avance: eventos y nivel de log documentados a partir del código; las consultas exactas NO se verificaron contra producción (sin acceso de lectura a Workers Logs desde este entorno). Espera a Pablo.
 

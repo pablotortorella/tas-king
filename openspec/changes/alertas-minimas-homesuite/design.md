@@ -43,21 +43,23 @@ No se consulta R2: una corrida exitosa ya descargó y verificó el objeto (`db:v
 
 Este control también detecta el workflow desactivado y la variable `HOMESUITE_PROD_BACKUPS_ENABLED` mal puesta.
 
-### D4. Revisión semanal como issue recordatorio
+### D4. Revisión mensual como issue recordatorio
 
-`homesuite-weekly-ops-review.yml`, lunes 12:00 UTC: abre un issue «Revisión semanal de operación AAAA-Sww» asignado a Pablo, con la lista de verificación del documento de vigilancia. Es una cita, no una alerta: si el issue anterior sigue abierto, el nuevo lo menciona. Lista mínima:
+`homesuite-monthly-ops-review.yml`, día 1 de cada mes a las 12:00 UTC: abre un issue «Revisión mensual de operación AAAA-MM» asignado a Pablo, con la lista de verificación del documento de vigilancia. Es una cita, no una alerta: si el issue anterior sigue abierto, el nuevo lo menciona; si ya existe el del mismo mes, no abre otro. Lista mínima:
 
-1. Workers Logs: contar `slow_book_open` (señal de producto: cuándo pasar a SQL) y revisar `unhandled_error`, `rate_limited` y `csrf_rejected`.
-2. Panel de Workers: errores y respuestas 5xx de la semana.
+1. Workers Logs (guardan pocos días): contar `slow_book_open` (señal de producto: cuándo pasar a SQL) y revisar `unhandled_error`, `rate_limited` y `csrf_rejected`.
+2. Panel de Workers: errores y respuestas 5xx del mes.
 3. `maintenance_completed` aparece a diario (no hay alerta por su ausencia).
-4. Últimos 7 respaldos en verde; tamaño del respaldo y de la D1.
-5. Correos de incidentes y mantenimientos de Cloudflare.
+4. Respaldos del mes en verde; tamaño del respaldo y de la D1.
+5. Correos de incidentes de Cloudflare del mes.
 6. Los workflows de vigilancia siguen activos (no figuran como desactivados por inactividad).
 7. Issues `alerta-operativa` abiertos.
-8. Solicitudes de datos personales abiertas con 5 días hábiles o menos y vencidas (planilla y `scripts/solicitudes-plazos.mjs` de `politica-y-aceptacion`).
+8. Solicitudes de datos personales: cada una que llegó está en la planilla privada; mientras haya alguna abierta, la calculadora (`scripts/solicitudes-plazos.mjs` de `politica-y-aceptacion`) se corre cada semana.
 9. Cuando exista `eliminacion-de-grupos`: grupos eliminados hace más de 32 días que siguen sin purgar.
 
-**Límite que Pablo debe conocer:** con retención de 3 días (plan gratuito) una revisión semanal solo ve las últimas 72 horas de logs; los 5xx anteriores se ven únicamente como métrica del panel (retención no verificada). Es la pregunta 13 de la exploración (plan de la cuenta) y queda en Open Questions.
+**Cambio de semanal a mensual (decisión de Pablo, 2026-12-04).** La cita nació semanal (lunes 12:00 UTC). Pablo la pasó a mensual para no llenarse de avisos y elegir con criterio qué mira. Lo único con plazo corto son las solicitudes de datos (10 o 15 días hábiles): una cita mensual las dejaría vencer, así que se siguen desde que llegan, con la calculadora semanal mientras haya alguna abierta, y el punto 8 solo confirma que ninguna quedó sin anotar. Alternativa descartada: mantener la cita semanal solo para las solicitudes; obligaba a mirar un issue por semana aunque no hubiera ninguna.
+
+**Límite que Pablo debe conocer:** con retención de 3 días (plan gratuito, confirmado por Pablo el 2026-12-04) la revisión mensual solo ve los últimos 3 días de logs; el conteo de `slow_book_open` es una muestra y los 5xx anteriores se ven únicamente como métrica del panel (retención no verificada). Pablo lo aceptó al elegir la cita mensual.
 
 ### D5. Notificaciones de Cloudflare: configuración manual y registrada
 
@@ -75,10 +77,10 @@ Los cuatro avisos usan solo `GITHUB_TOKEN` con permisos por job (`issues: write`
 
 ## Risks / Trade-offs
 
-- [GitHub desactiva los workflows programados de un repositorio público tras 60 días sin actividad; eso apagaría también las alertas] → no verificado en la práctica; la revisión semanal incluye comprobarlo y el repositorio recibe cambios con frecuencia. Si ocurriera, el síntoma es el silencio: por eso existe la lista semanal.
+- [GitHub desactiva los workflows programados de un repositorio público tras 60 días sin actividad; eso apagaría también las alertas] → no verificado en la práctica; la revisión mensual incluye comprobarlo y el repositorio recibe cambios con frecuencia. Si ocurriera, el síntoma es el silencio: por eso existe la lista semanal.
 - [Los programados se retrasan o se omiten bajo carga] → umbrales con holgura (26 h) y reintentos; se registra el retraso observado.
 - [Un issue público filtra información] → plantilla fija sin logs; revisión del texto en la tarea 1.3.
-- [Fatiga de alertas] → se alerta solo lo accionable (respaldo, caída, antigüedad); lo demás va a la cita semanal.
+- [Fatiga de alertas] → se alerta solo lo accionable (respaldo, caída, antigüedad); lo demás va a la cita mensual.
 - [Caída de GitHub Actions] → sin aviso; límite aceptado y documentado.
 - [Falsos avisos por el intervalo y el retraso] → se ajusta tras dos semanas con los datos reales de las corridas.
 
@@ -94,7 +96,7 @@ Los cuatro avisos usan solo `GITHUB_TOKEN` con permisos por job (`issues: write`
 Propuestas por decidir (cada una con su valor por defecto, que Pablo debe confirmar):
 
 1. **RPO/RTO:** se propone RPO ≤ 24 horas (respaldo diario; Time Travel de D1 permitiría menos, retención de Time Travel no verificada en este cambio) y RTO ≤ 1 día hábil, con restauración ensayada. Pregunta 15 de la exploración.
-2. **Plan de Cloudflare de la cuenta** (gratuito o pago): define la retención de Workers Logs (3 u 7 días) y qué notificaciones existen. Por defecto se asume el gratuito y la revisión semanal se declara limitada a 3 días de logs.
+2. **Plan de Cloudflare de la cuenta** (gratuito o pago): define la retención de Workers Logs (3 u 7 días) y qué notificaciones existen. Por defecto se asume el gratuito y la revisión mensual se declara limitada a 3 días de logs.
 3. **Frecuencia del chequeo de salud:** 30 minutos por defecto.
 4. **Destino de los avisos:** el correo de GitHub de Pablo y la aplicación móvil de GitHub; no se agrega otro canal.
 5. **Verificación independiente de R2** (listar el último objeto): fuera de alcance por defecto.
