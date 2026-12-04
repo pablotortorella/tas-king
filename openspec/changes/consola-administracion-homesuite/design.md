@@ -31,7 +31,7 @@ Estado actual que condiciona el diseño:
 
 ### D1. Medición en un middleware con una tabla de rutas
 
-Un único middleware de `index.js`, después de la puerta legal y del control de mutaciones, corre `await next()` y después mira la respuesta. Si hay sesión, la respuesta es 2xx y el par método/ruta figura en una tabla declarativa (`usage-catalog.js`), traduce la petición en `{ herramienta, nivel, acción? }`. El trabajo pesado va a `c.executionCtx.waitUntil(...)`, así que la respuesta sale sin esperar a la medición. Los errores se registran en el log como `usage_write_failed`, sin datos de la persona.
+Un único middleware de `index.js`, después de la puerta legal y del control de mutaciones, corre `await next()` y después mira la respuesta. Si hay sesión, la respuesta es exitosa (2xx, o la redirección 3xx con la que responden los formularios que guardaron bien, como la carga de un movimiento) y el par método/ruta figura en una tabla declarativa (`usage-catalog.js`), traduce la petición en `{ herramienta, nivel, acción? }`. La ruta que respondió se identifica con `matchedRoutes` de Hono (la primera ruta con método propio), así que `/groups/new` no se confunde con `/groups/:groupId`. El trabajo pesado va a `c.executionCtx.waitUntil(...)`, así que la respuesta sale sin esperar a la medición. Los errores se registran en el log como `usage_write_failed`, sin datos de la persona.
 
 - **Alternativa descartada: llamar a la medición desde cada ruta.** Es más preciso, pero toca los archivos que Codex está modificando y dispersa el catálogo.
 - **La tabla vive en un solo archivo** (ruta, método, herramienta, nivel y acción) y tiene una prueba que la recorre contra las rutas reales de la app.
@@ -123,7 +123,7 @@ El cron de producción corre a las 23:23 de Colombia, así que la foto describe 
 
 ### D10. Tareas se integra a la consola
 
-- **Migración:** `INSERT OR IGNORE INTO platform_roles SELECT user_id, 'tareas', NULL, CURRENT_TIMESTAMP FROM tasking_identities WHERE is_admin = 1 AND user_id IS NOT NULL`. Las identidades con marca y sin cuenta HomeSuite no reciben rol: se cuentan antes de migrar y se registran (tarea 1.1).
+- **Migración:** `INSERT OR IGNORE INTO platform_roles SELECT user_id, 'tareas', NULL, CURRENT_TIMESTAMP FROM tasking_identities WHERE is_admin = 1 AND user_id IS NOT NULL`. Las identidades con marca y sin cuenta HomeSuite no reciben rol: se cuentan antes de migrar y se registran (tarea 1.1). **Conteo en producción (2026-11-23, solo lectura, sin correos):** 1 identidad con `is_admin = 1` y cuenta HomeSuite, 0 sin cuenta; la migración no deja a nadie sin rol.
 - **API:** `/api/tareas/me` calcula `isAdmin` como «dueño o rol `tareas`», sin leer `is_admin`. `/api/tareas/admin/users` y `/stats` pasan a la consola, con el ranking solo para el dueño. `/api/tareas/admin/set-admin` se retira, y los roles se dan en Administradores.
 - **Cliente:** el panel de administración del tablero general conserva solo «Actividad», con el título «Actividad del tablero», y suma el enlace «Administración» a `/consola/tareas`. Se retiran las pestañas Usuarios, Estadísticas y Solicitudes.
 
@@ -151,6 +151,19 @@ Las acciones nuevas en `platform_audit_events` son:
 
   Con la puerta encendida, la versión rige al publicarse, y cada persona pasa por `/aceptar` al volver. Como la medición no corre en rutas exentas, no se mide a nadie antes de que acepte.
 - **Alternativa:** anunciarla con la franja de 15 días (`upcoming`). Se descartó por defecto porque la consola sirve recién con datos, pero Pablo puede elegirla al revisar el texto.
+- **Decidido por Pablo (2026-12-04):** rige al publicarse, sin franja. Además, sale como una sola versión junto con la de la exportación de Codex (PR #179), para que cada persona acepte una vez.
+
+### D13. Aspecto propio de la consola
+
+- **Decisión de Pablo (2026-12-04):** la consola no usa el aspecto del resto de la suite, que le resultó cargado (Georgia negrita, cifras
+  en peso 800, encabezados en mayúsculas, tarjetas redondeadas sobre crema). Entre tres direcciones eligió la B: **letra del sistema**
+  (`system-ui`, sin archivo de fuente), **cajas planas** con esquinas de 6 px, **fondo gris neutro** y pesos normales.
+- **Cómo:** `bodyClass: "consola"` en las páginas de la consola y reglas `body.consola` en `styles.js`; los colores salen de
+  `con-bg`, `con-surface` y `con-line` de `theme.js`, con su contraste en `theme.test.js`. La barra superior y el pie siguen siendo los
+  de HomeSuite.
+- **Navegación de períodos:** las flechas van junto al título del período y «Siguiente» se ve siempre, desactivado en el período
+  actual, porque Pablo no encontró cómo ir a otros períodos cuando sólo aparecía «Anterior», separado a la derecha.
+- **Descartadas:** A (IBM Plex Sans, sin cajas, estilo informe) y C (Inter compacta y tenue).
 
 ## Risks / Trade-offs
 

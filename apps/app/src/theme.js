@@ -11,6 +11,8 @@ export const LIGHT = Object.freeze({
   shadow: "rgba(31,44,36,.2)",
   // Acento por producto: rótulo y borde de las tarjetas de herramientas (verde, terracota y ámbar de la paleta de la suite).
   "tool-tasks": "#245c43", "tool-expenses": "#904f2a", "tool-calm": "#7a5418",
+  // Consola de administración (decisión de Pablo del 2026-12-04, opción B): panel plano en grises neutros, sin la paleta crema de la suite.
+  "con-bg": "#f6f7f8", "con-surface": "#ffffff", "con-line": "#dadce0",
 });
 
 export const DARK = Object.freeze({
@@ -22,6 +24,7 @@ export const DARK = Object.freeze({
   "line-soft": "#2a3931", line: "#31423a", "line-strong": "#50625a", "line-mid": "#3c4c43", field: "#8a998f", chip: "#26352d",
   shadow: "rgba(0,0,0,.55)",
   "tool-tasks": "#7fd0a6", "tool-expenses": "#ef927e", "tool-calm": "#d4ad58",
+  "con-bg": "#202124", "con-surface": "#2a2b2e", "con-line": "#4a4d52",
 });
 
 // Iguales en ambos modos: texto sobre el verde de acento y marcas que no cambian con el tema.

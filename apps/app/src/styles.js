@@ -248,8 +248,52 @@ ${AVATAR_CSS}
 @media(max-width:480px){.account-link span:last-child{display:none}}
 `;
 
+// Consola de administración (consola-administracion-homesuite): pestañas, cifras, tablas y gráficos SVG. Cada serie se distingue por color
+// y por trazo (continuo, discontinuo, de puntos).
+const CONSOLE_CSS = `
+.console-tabs{flex-wrap:wrap}.console-tabs a{flex:1 1 auto}
+.console-period{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:16px}.console-period h2{margin:0}
+.console-arrows{display:flex;gap:8px}.console-arrows .button{margin-top:0}
+.console-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0 0}
+.console-stats div{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.console-stats dt{font-size:.85rem;color:var(--ink-3);font-weight:700}.console-stats dd{margin:4px 0 0;font-size:1.6rem;font-weight:800;color:var(--ink)}.console-stats p{margin:4px 0 0}
+.console-table td{font-variant-numeric:tabular-nums}.console-table th[scope=row]{font-weight:600}
+.console-table a[aria-current]{font-weight:800}
+.console-list{padding-left:20px}.console-list li{margin:6px 0}
+.console-form select,.console-form input{width:100%}
+.console-chart{margin:12px 0 0}.console-chart svg{width:100%;height:220px;display:block}
+.chart-axis{stroke:var(--line-mid);stroke-width:1}.chart-tick{fill:var(--ink-3);font-size:11px}
+.chart-line{fill:none;stroke-width:2.5;vector-effect:non-scaling-stroke}.chart-dot{stroke:none}
+.chart-s1{stroke:var(--accent-text);fill:var(--accent-text)}.chart-line.chart-s1{fill:none}
+.chart-s2{stroke:var(--coral-text);fill:var(--coral-text)}.chart-line.chart-s2{fill:none;stroke-dasharray:8 5}
+.chart-s3{stroke:var(--ink-2);fill:var(--ink-2)}.chart-line.chart-s3{fill:none;stroke-dasharray:2 4}
+.chart-legend{display:flex;flex-wrap:wrap;gap:12px;list-style:none;padding:0;margin:8px 0 0;font-size:.9rem;color:var(--ink-2)}
+.chart-legend li{display:flex;align-items:center;gap:6px}.chart-key{display:inline-block;width:22px;height:0;border-top:3px solid currentColor}
+.chart-key.chart-s1{color:var(--accent-text)}.chart-key.chart-s2{color:var(--coral-text);border-top-style:dashed}.chart-key.chart-s3{color:var(--ink-2);border-top-style:dotted}
+.chart-table summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--accent-text)}
+.button.is-disabled{opacity:.45;cursor:default}
+/* Aspecto propio de la consola (opción B, elegida por Pablo el 2026-12-04): letra del sistema en pesos normales, cajas planas con
+   esquinas casi rectas y fondo gris neutro. No usa la Georgia ni los pesos gruesos del resto de la suite. */
+body.consola{background:var(--con-bg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif}
+body.consola h1,body.consola h2,body.consola h3{font-family:inherit;letter-spacing:0}
+body.consola h1{font-size:1.6rem;font-weight:600;margin:16px 0 8px}body.consola h2{font-size:1.1rem;font-weight:600}
+body.consola .eyebrow{display:none}
+body.consola .card{background:var(--con-surface);border:1px solid var(--con-line);border-radius:6px;box-shadow:none}
+body.consola .type-tabs{background:none;padding:0;gap:6px;border-radius:0;flex-wrap:wrap}
+body.consola .type-tabs a{flex:0 0 auto;border-radius:6px;font-weight:500;padding:0 14px;color:var(--ink-2)}
+body.consola .type-tabs a[aria-current=page]{background:var(--con-surface);color:var(--ink);box-shadow:0 0 0 1px var(--con-line);font-weight:600}
+body.consola .console-period{justify-content:flex-start;gap:12px 16px}
+body.consola .button{border-radius:6px;font-weight:500}
+body.consola .console-stats div{background:var(--con-surface);border-color:var(--con-line);border-radius:6px;padding:12px 14px}
+body.consola .console-stats dt{font-weight:400}body.consola .console-stats dd{font-size:1.4rem;font-weight:600}
+body.consola .console-table th{text-transform:none;letter-spacing:0}
+body.consola .console-table thead th{font-weight:500;font-size:.85rem;color:var(--ink-3)}
+body.consola .console-table th[scope=row]{font-weight:400;font-size:.95rem;color:var(--ink)}
+body.consola .console-table a[aria-current]{font-weight:600}
+`;
+
 export function appCss() {
   const widths = Array.from({ length: 51 }, (_, i) => `.w${i}{width:${i}%}`).join("");
-  return `${themeCss()}${BASE}${BOOK}${FORMS}${SHELL}${LEGAL_CSS}${widths}`;
+  return `${themeCss()}${BASE}${BOOK}${FORMS}${SHELL}${LEGAL_CSS}${CONSOLE_CSS}${widths}`;
 }
 
