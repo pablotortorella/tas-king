@@ -48,7 +48,7 @@ export function loadHolidays(path = fileURLToPath(new URL("./festivos-colombia.j
 }
 
 // Festivos de Colombia de un año según la Ley 51 de 1983 (Ley Emiliani) y la fecha de Pascua. Sirve para generar y para comprobar el archivo
-// configurable; NO está verificado contra el calendario oficial (ver scripts/festivos-colombia.json).
+// configurable. Las fechas del archivo las aprobó Pablo el 2026-12-04 (ver scripts/festivos-colombia.json).
 export function festivosColombia(year) {
   const utc = (month, day) => new Date(Date.UTC(year, month - 1, day));
   const toMonday = (date) => addDays(date, (8 - date.getUTCDay()) % 7); // un lunes se queda; cualquier otro día pasa al lunes siguiente

@@ -1,8 +1,8 @@
 {
   "_nota": "Festivos de Colombia que usa scripts/solicitudes-plazos.mjs. NO VERIFICADO: las fechas se calcularon con la regla de la Ley 51 de 1983 (Ley Emiliani: ciertos festivos pasan al lunes siguiente) y la fecha de Pascua, no se compararon con el calendario oficial. Pablo debe revisarlas (por ejemplo con el calendario publicado por el Ministerio del Trabajo) y poner verificado en true con la fecha y la fuente consultada. Para agregar un año nuevo: correr la función festivosColombia(año) del script, revisar el resultado y sumarlo acá; el script falla si falta el año de una fecha que necesita.",
   "fuente": "Ley 51 de 1983 y sucesivas (regla calculada; sin comparar con el calendario oficial)",
-  "verificado": false,
-  "verificadoPor": null,
+  "verificado": true,
+  "verificadoPor": "Pablo Tortorella, 2026-12-04 (aprobó las fechas 2026 a 2028; Claude había vuelto a aplicar la regla y coincidían)",
   "festivos": {
     "2026": [
       "2026-01-01",
