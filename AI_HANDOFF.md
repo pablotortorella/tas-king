@@ -21,97 +21,125 @@ Recorridos: `/tareas`, API `/api/tareas/*`, subida `POST /api/tareas/cards/:id/a
 
 ## Abiertos
 
-### Textos legales: publicados, faltan verificaciones y tareas de Pablo
-- **Qué:** change `politica-y-aceptacion`. Pablo aprobó los textos el 2026-11-19
-  (#159, versión `2026-11-19`, correo `pablotortorella+homesuite@gmail.com`).
-  Ese mismo día se publicó todo con su orden: migración `0014`, sitio, app y
-  puerta `LEGAL_GATE` encendida (#160). Versiones en [STATUS](docs/STATUS.md).
+Relevamiento del 2026-12-01, revisado el 2026-12-04, ordenado por cercanía al cierre.
+Para retomar, ir de a un punto. El primero es la consola (1a), pero antes hay que
+resolver la rama de Codex del punto 2, porque la tarea 9.1 depende de ella.
+
+### 1. Cerca de cerrarse
+
+#### 1a. Consola de administración
+- **Qué:** PR #173, rama `feature/consola-administracion`, change
+  `consola-administracion-homesuite` (26 de 31 tareas). Migración `0017`.
+- **Falta:**
+  - 9.1: combinar la propuesta de texto de privacidad
+    ([`propuesta-privacidad.md`](openspec/changes/consola-administracion-homesuite/propuesta-privacidad.md),
+    en la rama del PR) con la versión de privacidad de `codex/exportacion-completa`
+    (punto 2), y que Pablo apruebe el texto;
+  - 10.2: que Pablo la mire en local con `npm run dev:consola` (puerto 8795), desde
+    la carpeta principal con la rama del PR;
+  - 10.3 staging y 10.4 producción, cada una con su orden;
+  - 10.5: archivar el change.
+- **Cuidado:** la migración `0017` supone que `0016` es de Codex; confirmar el orden
+  antes de publicar. En la interfaz se dice «acceso total», no «dueño».
+- **Fecha:** 2026-12-04.
+
+#### 1b. Textos legales: verificaciones y tareas de Pablo
+- **Qué:** change `politica-y-aceptacion` (31 de 37). Publicado el 2026-11-19 con la
+  puerta `LEGAL_GATE` encendida (versiones en [STATUS](docs/STATUS.md)).
 - **Falta (Pablo):**
-  - probar el acceso y la aceptación en un teléfono real, y anotar el modelo y el
-    navegador (tarea 8.2). El 2026-11-20 Pablo ya confirmó que entró y aceptó, sin
-    informar el dispositivo;
-  - aceptar los DPA de Cloudflare y GitHub, anotar fecha y versión en
-    [encargados](docs/HOMESUITE_ENCARGADOS.md) (tarea 6.2);
-  - crear la planilla privada de [solicitudes](docs/HOMESUITE_SOLICITUDES_DATOS.md)
-    y probarla con un caso ficticio (tarea 5.3);
+  - 8.2: anotar el modelo y el navegador del teléfono con el que entró y aceptó el
+    2026-11-20;
+  - 6.2: aceptar los DPA de Cloudflare y GitHub y anotar fecha y versión en
+    [encargados](docs/HOMESUITE_ENCARGADOS.md);
+  - 5.3: crear la planilla privada de [solicitudes](docs/HOMESUITE_SOLICITUDES_DATOS.md)
+    y probarla con un caso ficticio;
   - revisar [`scripts/festivos-colombia.json`](scripts/festivos-colombia.json);
   - las decisiones abiertas de [`tasks.md`](openspec/changes/politica-y-aceptacion/tasks.md).
-- **Quedaron en el backlog:**
-  - aceptación con casilla y aviso de cambios fuera de la app (prioridad 1);
-  - eliminar la copia congelada del Fun TasKing original, actualizando la
-    política en el mismo PR;
-  - analizar si el respaldo permite cumplir la promesa de volver a aplicar las
-    supresiones.
-- **Cuidado:**
-  - Si algo falla con la puerta, se apaga con `"LEGAL_GATE": "off"` en
-    `apps/app/wrangler.jsonc` (producción) y publicando la app.
-  - En CI, los E2E de Tareas `checklists.spec.js` y `card-mutation-performance.spec.js`
-    son inestables.
-- **Fecha:** 2026-11-19.
+- **Quedaron en el backlog:** aceptación con casilla y aviso de cambios fuera de la
+  app (prioridad 1); eliminar la copia congelada del Fun TasKing original, con la
+  política en el mismo PR; analizar si el respaldo permite volver a aplicar las
+  supresiones.
+- **Cuidado:** si la puerta falla, se apaga con `"LEGAL_GATE": "off"` en
+  `apps/app/wrangler.jsonc` (producción) y publicando la app. En CI,
+  `checklists.spec.js` y `card-mutation-performance.spec.js` de Tareas son inestables.
+- **Fecha:** 2026-12-04.
 
-### Correo electrónico: elegir proveedor
-- **Qué:** prioridad 3 del [backlog](docs/PRODUCT_BACKLOG.md). Pablo dejó la
-  decisión para más adelante y se inclina por un plan gratuito.
-- **Falta (Pablo):** leer el [análisis de Brevo y Resend](docs/HOMESUITE_CORREO_PROVEEDORES.md)
-  y elegir. La recomendación es Resend.
-- **Fecha:** 2026-11-19.
-
-### Cerrar los cambios de OpenSpec
-- **Qué:** diagnóstico del 2026-11-17. Los changes con avance no se cierran porque
-  faltan verificaciones manuales y el archivo, no código. Hay otros ocho propuestos
-  sin ninguna tarea hecha.
-- **Falta (decidir con Pablo, de a uno):**
-  - `perfil-compartido-homesuite` (7/20, sin cambios desde el 2026-10-26): decidir si
-    se retoma o si se cierra el primer corte y lo que falta pasa a un change nuevo.
-  - `alertas-minimas-homesuite`: tareas revisadas el 2026-11-21 (#168). Queda abierto
-    solo lo que depende de Pablo, la segunda semana de registro y el punto 9 de la
-    revisión semanal (espera a `eliminacion-de-grupos`).
-- **Cuidado:** criterio propuesto, sin decidir: no abrir un change nuevo hasta cerrar
-  uno de los abiertos.
-- **Hecho el 2026-11-20:**
-  - `migrar-tasking-homesuite`, archivado con los límites de 7.2 y 7.3 aceptados por Pablo;
-  - `importacion-como-movimientos`, archivado: no quedaban lotes viejos y la migración
-    `0015` retiró las tablas del modelo anterior en staging y producción.
-- **Hecho el 2026-11-22:** `pwa-instalable`, archivado. Pablo dio por buenas las pruebas
-  en Android y escritorio y los íconos. Las tareas 6.6 y 9.4 pasaron a
-  `remanso-sonidos-naturales`, y la prueba en iPhone, al backlog. Nuevo spec principal:
-  `pwa-homesuite-app`.
-- **Fecha:** 2026-11-22.
-
-### Alertas mínimas: checklist de vigilancia
-- **Qué:** con #150 en `main`, desde el 2026-11-13 corren los workflows programados
-  (salud cada 30 minutos, antigüedad del respaldo y revisión semanal).
-- **Falta (Pablo):** el checklist de [vigilancia](docs/HOMESUITE_VIGILANCIA.md):
-  - la etiqueta `alerta-operativa`;
-  - los ensayos `simulate`;
-  - que lleguen los avisos por correo y en la app;
-  - las notificaciones de Cloudflare.
+#### 1c. Alertas mínimas: checklist de vigilancia
+- **Qué:** change `alertas-minimas-homesuite` (6 de 17). Los workflows programados
+  corren desde el 2026-11-13 (salud cada 30 minutos, antigüedad del respaldo y
+  revisión semanal); tareas revisadas el 2026-11-21 (#168).
+- **Falta (Pablo):** el checklist de [vigilancia](docs/HOMESUITE_VIGILANCIA.md): la
+  etiqueta `alerta-operativa`, los ensayos `simulate`, que lleguen los avisos por
+  correo y en la app, y las notificaciones de Cloudflare. Además, la segunda semana
+  de registro y el punto 9 de la revisión semanal, que espera a `eliminacion-de-grupos`.
 - **Cuidado:** hasta completar el checklist, los avisos no se dan por aceptados.
-- **Fecha:** 2026-11-13.
+- **Fecha:** 2026-12-04.
 
-### PWA en `/tareas`: página sin conexión propia (opcional)
-- **Qué:** lo básico ya lo hizo Codex con #145 (ver [plataforma](docs/productos/PLATAFORMA.md#app-instalable)).
-- **Falta:** solo si Pablo la quiere, una página «Sin conexión» propia de Tareas (hoy
-  cae en la genérica). Las pruebas manuales van con «Pruebas físicas», abajo.
-- **Cuidado:** no cachear HTML autenticado, API, datos ni adjuntos privados.
-- **Fecha:** 2026-11-13.
+### 2. Ramas de Codex sin subir
+- **Qué:** `codex/exportacion-completa` (3 commits) y `codex/comentarios-movimientos`
+  (1 commit), sólo locales en la carpeta principal: sin rama en GitHub y sin PR.
+  Último commit del 2026-11-22; 9 commits detrás de `main` al 2026-12-01. Sus
+  worktrees de `/tmp` ya no existen (se podaron el 2026-12-04). Corresponden a los
+  ítems del backlog «Exportación de datos» y «Comentarios en movimientos», y la
+  primera, al change `exportacion-completa-del-grupo`.
+- **Falta:** que Pablo diga si siguen vivas y quién las continúa. Si siguen, subirlas
+  y abrir sus PRs; la 9.1 de la consola (1a) depende de la versión de privacidad de
+  `codex/exportacion-completa`.
+- **Cuidado:** no tocar esos archivos sin acordarlo; son trabajo de Codex. No borrar
+  las ramas: no tienen copia en GitHub.
+- **Fecha:** 2026-12-04.
 
-### Pruebas físicas de la PWA
-- **Qué:** la PWA está en producción. Android y escritorio los probó Pablo (2026-11-22);
-  falta iPhone.
-- **Falta:** que Lucio, u otra persona con iPhone, siga la lista de la fila
-  `pwa-instalable` (8.3) en «Verificaciones manuales pendientes» del
-  [backlog](docs/PRODUCT_BACKLOG.md) y anotar ahí el resultado.
-- **Cuidado:** si iOS falla, se apaga publicando con `--var PWA_SW:off`.
-- **Fecha:** 2026-11-22 (decisión de Pablo).
+### 3. Decisiones que esperan a Pablo
+- **Qué:** decisiones sin PR, una por vez y con recomendación.
+- **Falta (Pablo):**
+  - **Proveedor de correo** (prioridad 3 del [backlog](docs/PRODUCT_BACKLOG.md)): leer
+    el [análisis de Brevo y Resend](docs/HOMESUITE_CORREO_PROVEEDORES.md) y elegir. Se
+    inclina por un plan gratuito; la recomendación es Resend.
+  - **`perfil-compartido-homesuite`** (7 de 20, sin cambios desde el 2026-10-26):
+    retomarlo, o cerrar el primer corte y pasar lo que falta a un change nuevo.
+  - **Criterio para changes nuevos** (propuesto el 2026-11-17, sin decidir): no abrir
+    uno hasta cerrar alguno de los abiertos.
+  - **Pendientes de sesiones viejas** que el repo no registra: rotar el secreto de
+    Google (estuvo un rato en GitHub con otro nombre, 2026-10-27); revocar el token de
+    Cloudflare cargado como secreto de red del entorno en la nube «tas-king»
+    (2026-11-09; no sirve para publicar por el proxy); decidir cómo publica Claude sin
+    la consola de Pablo (propuesta: workflow de GitHub Actions con disparo manual).
+  - **Página «Sin conexión» propia de `/tareas`** (opcional): hoy cae en la genérica;
+    sólo si Pablo la quiere. Ver [plataforma](docs/productos/PLATAFORMA.md#app-instalable).
+- **Cuidado:** según cada respuesta, cerrar el asunto o pasarlo al backlog.
+- **Fecha:** 2026-12-04.
 
-### Confirmar con Pablo (sin verificar)
-- **Qué:** pendientes de sesiones anteriores cuyo estado no consta en el repositorio.
-- **Falta:** preguntar a Pablo y, según la respuesta, cerrarlos o pasarlos al
-  [backlog](docs/PRODUCT_BACKLOG.md):
-  - rotar el secreto de Google (estuvo un rato en GitHub con otro nombre, 2026-10-27);
-  - revocar el token de Cloudflare cargado como secreto de red del entorno en la nube
-    «tas-king» (2026-11-09; no sirve para publicar por el proxy);
-  - decidir cómo publica Claude sin la consola de Pablo (propuesta: workflow de
-    GitHub Actions con disparo manual).
-- **Fecha:** 2026-11-12.
+### 4. Verificaciones en dispositivos reales
+- **Qué:** tabla «Verificaciones manuales pendientes» del
+  [backlog](docs/PRODUCT_BACKLOG.md#-verificaciones-manuales-pendientes-de-changes-archivados).
+- **Falta:**
+  - **iPhone:** la PWA (`pwa-instalable` 8.3, se la pide Pablo a Lucio u otra persona
+    con iPhone) y Remanso (`remanso-meditacion` 7.5, también en Android);
+  - **Jardín Zen:** que Pablo informe dispositivo y navegador y acepte la beta;
+  - **Staging:** unir las dos personas duplicadas del caso real (`personas-del-grupo`
+    7.3) y recorrer la forma de pago (`forma-de-pago` 3.3).
+- **Cuidado:** si la PWA falla en iOS, se apaga publicando con `--var PWA_SW:off`.
+  Android y escritorio ya los probó Pablo (2026-11-22).
+- **Fecha:** 2026-12-04.
+
+### 5. Changes propuestos sin empezar
+- **Qué:** `baja-de-cuenta-homesuite`, `eliminacion-de-grupos`,
+  `exportacion-completa-del-grupo` (ver punto 2), `colaboracion-y-exportacion-del-libro`,
+  `libro-y-saldos-cuentas-claras` y `salir-y-quitar-integrantes`, todos en 0; y
+  `remanso-sonidos-naturales` (1 de 55, con las tareas 6.6 y 9.4 que vinieron de
+  `pwa-instalable`).
+- **Falta:** que Pablo elija cuál sigue, una vez decidido el criterio del punto 3.
+- **Cuidado:** aparte está `estandar-pruebas-escenarios` (estándar de pruebas por
+  escenarios y suite `e2e/escenarios/`), con propuesta y diseño pero sin `tasks.md`:
+  decidir si se completa o se descarta.
+- **Fecha:** 2026-12-04.
+
+### 6. Ramas viejas para limpiar
+- **Qué:** `docs/privacidad-copia-app` (1 commit del 2026-11-09, 101 detrás de `main`;
+  está también en GitHub) y `docs/pwa-prueba-iphone` (5 commits, el último del
+  2026-11-10; sólo local).
+- **Falta:** revisar si les queda algo útil que no esté en `main`; si no, que Pablo
+  autorice borrarlas.
+- **Cuidado:** `docs/pwa-prueba-iphone` no tiene copia en GitHub: borrarla es
+  definitivo.
+- **Fecha:** 2026-12-04.
