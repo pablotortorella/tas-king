@@ -22,25 +22,30 @@ Recorridos: `/tareas`, API `/api/tareas/*`, subida `POST /api/tareas/cards/:id/a
 ## Abiertos
 
 Relevamiento del 2026-12-01, revisado el 2026-12-04, ordenado por cercanía al cierre.
-Para retomar, ir de a un punto. El primero es la consola (1a), pero antes hay que
-resolver la rama de Codex del punto 2, porque la tarea 9.1 depende de ella.
+Para retomar, ir de a un punto. Los temas 1 a 3 se trabajan en la página «Mesa de cierre»
+(<https://claude.ai/artifact/9577MqtkitY27fHJwYAuSC>): las respuestas de Pablo se leen
+de su base (colección `respuestas`).
 
 ### 1. Cerca de cerrarse
 
 #### 1a. Consola de administración
 - **Qué:** PR #173, rama `feature/consola-administracion`, change
   `consola-administracion-homesuite` (26 de 31 tareas). Migración `0017`.
+- **Hecho el 2026-12-04** (respuestas de Pablo en la página «Mesa de cierre»,
+  <https://claude.ai/artifact/9577MqtkitY27fHJwYAuSC>): aprobó sin cambios las cuatro
+  secciones del texto de privacidad, ya aplicadas en `privacidad.html` (#173); la versión
+  rige al publicarse (D12), y sale **junto con la de Codex** (#179) en una sola versión.
 - **Falta:**
-  - 9.1: combinar la propuesta de texto de privacidad
-    ([`propuesta-privacidad.md`](openspec/changes/consola-administracion-homesuite/propuesta-privacidad.md),
-    en la rama del PR) con la versión de privacidad de `codex/exportacion-completa`
-    (punto 2), y que Pablo apruebe el texto;
-  - 10.2: que Pablo la mire en local con `npm run dev:consola` (puerto 8795), desde
-    la carpeta principal con la rama del PR;
-  - 10.3 staging y 10.4 producción, cada una con su orden;
-  - 10.5: archivar el change.
-- **Cuidado:** la migración `0017` supone que `0016` es de Codex; confirmar el orden
-  antes de publicar. En la interfaz se dice «acceso total», no «dueño».
+  - 9.1: que Pablo apruebe el texto que agrega #179 y fijar la fecha conjunta en
+    `privacidad.html`, `terminos.html` y `legal.js`;
+  - diseño: Pablo pidió una consola más liviana, con una letra menos cargada que la de
+    HomeSuite; elige entre tres direcciones en la mesa y se aplica antes de 10.2;
+  - 10.2: su OK en local (`npm run dev:consola`, puerto 8795) con el diseño nuevo;
+  - 10.3 staging y 10.4 producción, cada una con su orden; 10.5 archivar.
+- **Cuidado:** migraciones `0016` (#179) y `0017` (#173): integrar #179 primero. En la
+  interfaz se dice «acceso total», no «dueño». La rama local de la consola estaba
+  rebasada sobre `main` sin subir; quedó como `backup/consola-rebase-local` y la rama
+  volvió a la de GitHub.
 - **Fecha:** 2026-12-04.
 
 #### 1b. Textos legales: verificaciones y tareas de Pablo
@@ -75,18 +80,13 @@ resolver la rama de Codex del punto 2, porque la tarea 9.1 depende de ella.
 - **Cuidado:** hasta completar el checklist, los avisos no se dan por aceptados.
 - **Fecha:** 2026-12-04.
 
-### 2. Ramas de Codex sin subir
-- **Qué:** `codex/exportacion-completa` (3 commits) y `codex/comentarios-movimientos`
-  (1 commit), sólo locales en la carpeta principal: sin rama en GitHub y sin PR.
-  Último commit del 2026-11-22; 9 commits detrás de `main` al 2026-12-01. Sus
-  worktrees de `/tmp` ya no existen (se podaron el 2026-12-04). Corresponden a los
-  ítems del backlog «Exportación de datos» y «Comentarios en movimientos», y la
-  primera, al change `exportacion-completa-del-grupo`.
-- **Falta:** que Pablo diga si siguen vivas y quién las continúa. Si siguen, subirlas
-  y abrir sus PRs; la 9.1 de la consola (1a) depende de la versión de privacidad de
-  `codex/exportacion-completa`.
-- **Cuidado:** no tocar esos archivos sin acordarlo; son trabajo de Codex. No borrar
-  las ramas: no tienen copia en GitHub.
+### 2. Exportación de Codex
+- **Qué:** PR #179 (`codex/exportacion-completa`, que incluye los comentarios en
+  movimientos de `codex/comentarios-movimientos`). Subido el 2026-12-04 por decisión de
+  Pablo («juntar»), sin cambiar los commits de Codex. Sin conflictos con `main` ni con #173.
+- **Falta:** revisión del código y de su texto legal; después, la fecha conjunta (1a).
+- **Cuidado:** `codex/comentarios-movimientos` queda contenida en #179; no borrarla
+  hasta integrar #179.
 - **Fecha:** 2026-12-04.
 
 ### 3. Decisiones que esperan a Pablo
