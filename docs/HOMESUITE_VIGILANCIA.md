@@ -73,6 +73,10 @@ aviso (el job se omite): lo detecta el control de antigüedad.
 3. Disparalo a mano si hace falta. Este aviso **no se cierra solo**: cerralo cuando haya un
    respaldo reciente.
 
+Si las corridas muestran un respaldo exitoso más nuevo que el que cita el aviso, es un falso aviso:
+ya pasó una vez (#177, 2026-12-02) porque el filtro de estado de la API de GitHub omitía una corrida
+exitosa. Desde el 2026-12-04 el control filtra por su cuenta; si vuelve a pasar, anotalo en el change.
+
 ### Revisión semanal
 
 Es una cita, no una alerta. Los lunes a las 12:00 UTC se abre el issue
@@ -208,8 +212,9 @@ Lo marcado se verificó el 2026-11-21 contra GitHub; el resto queda **pendiente*
       asignado y con la mención de la revisión anterior abierta.
 - [ ] Confirmar que las notificaciones de GitHub de Pablo (correo y aplicación móvil) incluyen las
       asignaciones de issues y que el aviso se lee bien en pantalla chica.
-- [ ] Disparar a mano cada ensayo de la tabla anterior, comprobar que el issue se abre, no se
-      duplica y se cierra, y leer el texto generado (sin registros, emails ni grupos).
+- [x] Disparar a mano cada ensayo de la tabla anterior, comprobar que el issue se abre, no se
+      duplica y se cierra, y leer el texto generado (sin registros, emails ni grupos). Hecho el
+      2026-12-04 en `main`: #181, #182 y #183, cerrados al terminar.
 - [ ] Probar el caso de la variable `HOMESUITE_PROD_BACKUPS_ENABLED` en `false` (en un fork o con
       una corrida de prueba) y confirmar que la corrida omitida no cuenta como respaldo.
 - [ ] Configurar las notificaciones de Cloudflare y completar la tabla de arriba.

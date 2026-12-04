@@ -253,9 +253,14 @@ export async function revisarSalud({ sonda, dormir = (ms) => new Promise((resolv
 /**
  * Última corrida del respaldo cuyo trabajo `backup` terminó en éxito. Una corrida con el trabajo omitido (variable de
  * habilitación distinta de `true`) puede figurar como exitosa para la API, por eso se mira el trabajo y no la corrida.
+ *
+ * Se piden las corridas recientes sin `--status success` y se filtran acá: el 2026-12-02 ese filtro de la API omitió una
+ * corrida exitosa (la del 2026-12-01 23:50 UTC) y produjo un falso aviso (#177). Las corridas fallidas de los ensayos
+ * ocupan lugares de la lista; por eso el límite es 30.
  */
 export function ultimoRespaldoExitoso({ gh, ahora }) {
-  const corridas = json(gh(["run", "list", "--workflow", WORKFLOW_RESPALDO, "--status", "success", "--limit", "10", "--json", "databaseId,createdAt,url"])) ?? [];
+  const recientes = json(gh(["run", "list", "--workflow", WORKFLOW_RESPALDO, "--limit", "30", "--json", "databaseId,createdAt,url,conclusion"])) ?? [];
+  const corridas = recientes.filter((corrida) => corrida.conclusion === "success");
   for (const corrida of corridas) {
     const trabajos = json(gh(["run", "view", String(corrida.databaseId), "--json", "jobs"]))?.jobs ?? [];
     if (trabajos.some((trabajo) => trabajo.name === TRABAJO_RESPALDO && trabajo.conclusion === "success")) {

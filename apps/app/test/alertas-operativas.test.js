@@ -178,13 +178,13 @@ describe("antigüedad del respaldo", () => {
   const trabajoOk = [{ name: "backup", conclusion: "success" }];
 
   it("al día: 14 horas no abren ningún issue", async () => {
-    const { gh, estado } = ghFalso({ corridas: [{ databaseId: 1, createdAt: hace(14), url: "u" }], trabajos: { 1: trabajoOk } });
+    const { gh, estado } = ghFalso({ corridas: [{ databaseId: 1, createdAt: hace(14), url: "u", conclusion: "success" }], trabajos: { 1: trabajoOk } });
     expect(await ejecutar("antiguedad", { entorno: ENTORNO, gh, ahora: AHORA })).toMatchObject({ accion: "nada" });
     expect(estado.issues).toHaveLength(0);
   });
 
   it("un día sin respaldo: más de 26 horas abren el issue y las siguientes veces comenta", async () => {
-    const { gh, estado } = ghFalso({ corridas: [{ databaseId: 1, createdAt: hace(30), url: "u" }], trabajos: { 1: trabajoOk } });
+    const { gh, estado } = ghFalso({ corridas: [{ databaseId: 1, createdAt: hace(30), url: "u", conclusion: "success" }], trabajos: { 1: trabajoOk } });
     expect(await ejecutar("antiguedad", { entorno: ENTORNO, gh, ahora: AHORA })).toMatchObject({ accion: "creado" });
     expect(abiertos(estado)[0]).toMatchObject({ title: TITULOS.antiguedad, asignado: OPERADOR });
     expect(abiertos(estado)[0].cuerpo).toContain("hace 30 h");
@@ -201,12 +201,28 @@ describe("antigüedad del respaldo", () => {
 
   it("variable de habilitación en false: una corrida «exitosa» con el trabajo omitido no cuenta y se abre el issue", async () => {
     const { gh, estado } = ghFalso({
-      corridas: [{ databaseId: 2, createdAt: hace(3), url: "u2" }, { databaseId: 1, createdAt: hace(40), url: "u1" }],
+      corridas: [{ databaseId: 2, createdAt: hace(3), url: "u2", conclusion: "success" }, { databaseId: 1, createdAt: hace(40), url: "u1", conclusion: "success" }],
       trabajos: { 2: [{ name: "backup", conclusion: "skipped" }], 1: trabajoOk },
     });
     expect(ultimoRespaldoExitoso({ gh, ahora: AHORA })).toMatchObject({ databaseId: 1 });
     expect(await ejecutar("antiguedad", { entorno: ENTORNO, gh, ahora: AHORA })).toMatchObject({ accion: "creado" });
     expect(abiertos(estado)).toHaveLength(1);
+  });
+
+  it("no usa el filtro de estado de la API y salta las corridas fallidas (falso aviso #177)", async () => {
+    const { gh, estado } = ghFalso({
+      corridas: [
+        { databaseId: 3, createdAt: hace(1), url: "u3", conclusion: "failure" },
+        { databaseId: 2, createdAt: hace(16), url: "u2", conclusion: "success" },
+        { databaseId: 1, createdAt: hace(47), url: "u1", conclusion: "success" },
+      ],
+      trabajos: { 3: [{ name: "backup", conclusion: "failure" }], 2: trabajoOk, 1: trabajoOk },
+    });
+    expect(ultimoRespaldoExitoso({ gh, ahora: AHORA })).toMatchObject({ databaseId: 2 });
+    const listado = estado.llamadas.find(([grupo, accion]) => grupo === "run" && accion === "list");
+    expect(listado).not.toContain("--status");
+    expect(listado.at(-1)).toContain("conclusion");
+    expect(await ejecutar("antiguedad", { entorno: ENTORNO, gh, ahora: AHORA })).toMatchObject({ accion: "nada" });
   });
 
   it("sin ninguna corrida exitosa abre el issue", async () => {
